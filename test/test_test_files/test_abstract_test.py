@@ -847,3 +847,13 @@ def test_several_statements_keep_their_marks():
         "          ❌ x > 5\n"
         "                x                       is   3"
     )
+
+
+def test_a_failed_check_report_from_doctest_with_a_blankline():
+    tf = results_for(
+        (make_test_case(name="q1.1:", body=">>> check(x == 2)\n  ✅ x == 2\n"), False, CHECK_REPORT)
+    )
+    assert "<BLANKLINE>" not in tf.summary()
+    assert tf.summary().endswith(
+        "    ❌ q1.1: x == 2\n          x             is   3\n          it should be       2"
+    )

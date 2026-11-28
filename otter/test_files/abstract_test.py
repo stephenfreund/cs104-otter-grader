@@ -34,7 +34,10 @@ def _trim_check_report(output: str) -> str:
     check's printed report, without its heading, and without the statement's own line when there
     is only one, since the test case's line already names it (decision 43).
     """
-    lines = output.strip("\n").split("\n")
+    # doctest writes an empty line of output as <BLANKLINE>.
+    lines = [
+        "" if line.strip() == "<BLANKLINE>" else line for line in output.strip("\n").split("\n")
+    ]
     if not lines or not lines[0].strip().startswith("Not yet:"):
         return output
     lines = lines[1:]
