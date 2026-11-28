@@ -17,7 +17,6 @@ CONFIG_START_REGEX = re.compile(r"#\s+(ASSIGNMENT\s+CONFIG|(BEGIN|END)\s+\w+)", 
 YAML_COMMENT_CHAR = "#"
 
 
-
 def _jupytext():
     """
     jupytext, which only R Markdown and Quarto assignments need. It is an optional dependency, so
@@ -31,6 +30,7 @@ def _jupytext():
             "pip install 'otter-grader[r]' or pip install jupytext."
         ) from None
     return jupytext
+
 
 def read_as_notebook(rmd_path: str) -> nbf.NotebookNode:
     """

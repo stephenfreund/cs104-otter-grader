@@ -12,8 +12,9 @@ def code_cell(source, output=None):
     cell = nbf.v4.new_code_cell(source)
     cell.pop("id", None)
     if output is not None:
-        cell.outputs = [nbf.v4.new_output("execute_result", data={"text/plain": output},
-                                          execution_count=1)]
+        cell.outputs = [
+            nbf.v4.new_output("execute_result", data={"text/plain": output}, execution_count=1)
+        ]
         cell.execution_count = 1
     return cell
 
@@ -29,7 +30,10 @@ def master_notebook(tests, question_config=None, assignment_config=None):
     question = {"name": "q1", "manual": False, **(question_config or {})}
     nb = nbf.v4.new_notebook()
     nb.cells = [
-        raw_cell("# ASSIGNMENT CONFIG\n" + dump_yaml({"tests": {"files": True}, **(assignment_config or {})})),
+        raw_cell(
+            "# ASSIGNMENT CONFIG\n"
+            + dump_yaml({"tests": {"files": True}, **(assignment_config or {})})
+        ),
         raw_cell("# BEGIN QUESTION\n" + dump_yaml(question)),
         raw_cell("# BEGIN SOLUTION"),
         code_cell("x = 2 # SOLUTION"),
@@ -40,7 +44,11 @@ def master_notebook(tests, question_config=None, assignment_config=None):
         raw_cell("# END QUESTION"),
     ]
     nb.nbformat, nb.nbformat_minor = 4, 4
-    nb.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
+    nb.metadata["kernelspec"] = {
+        "display_name": "Python 3",
+        "language": "python",
+        "name": "python3",
+    }
     nb.metadata["language_info"] = {"name": "python"}
     return nb
 
@@ -66,7 +74,11 @@ def cases(output, kind):
 def test_points_stay_with_their_cases_when_hidden_cases_are_left_out(tmp_path):
     """Upstream paired the remaining cases with the first points in the list, not their own."""
     nb = master_notebook(
-        [code_cell("x == 2", "True"), code_cell("# HIDDEN\nx > 1", "True"), code_cell("x < 3", "True")],
+        [
+            code_cell("x == 2", "True"),
+            code_cell("# HIDDEN\nx > 1", "True"),
+            code_cell("x < 3", "True"),
+        ],
         question_config={"points": [1, 2, 3]},
     )
     output = run_assign(tmp_path, nb)
@@ -77,23 +89,31 @@ def test_points_stay_with_their_cases_when_hidden_cases_are_left_out(tmp_path):
 
 def test_submit_only_cases_are_left_out_of_students_tests(tmp_path):
     """A # SUBMIT_ONLY case runs on submission, and is shown there, but not in the notebook."""
-    nb = master_notebook([
-        code_cell("x == 2", "True"),
-        code_cell("# SUBMIT_ONLY\nx > 1", "True"),
-        code_cell("# HIDDEN\nx < 3", "True"),
-    ])
+    nb = master_notebook(
+        [
+            code_cell("x == 2", "True"),
+            code_cell("# SUBMIT_ONLY\nx > 1", "True"),
+            code_cell("# HIDDEN\nx < 3", "True"),
+        ]
+    )
     output = run_assign(tmp_path, nb)
     assert [(c["code"], c["hidden"]) for c in cases(output, "autograder")] == [
-        (">>> x == 2\nTrue", False), (">>> x > 1\nTrue", False), (">>> x < 3\nTrue", True),
+        (">>> x == 2\nTrue", False),
+        (">>> x > 1\nTrue", False),
+        (">>> x < 3\nTrue", True),
     ]
     assert [c["code"] for c in cases(output, "student")] == [">>> x == 2\nTrue"]
 
 
 def test_submit_only_in_a_test_config(tmp_path):
-    nb = master_notebook([
-        code_cell("x == 2", "True"),
-        code_cell('""" # BEGIN TEST CONFIG\nsubmit_only: true\n""" # END TEST CONFIG\nx > 1', "True"),
-    ])
+    nb = master_notebook(
+        [
+            code_cell("x == 2", "True"),
+            code_cell(
+                '""" # BEGIN TEST CONFIG\nsubmit_only: true\n""" # END TEST CONFIG\nx > 1', "True"
+            ),
+        ]
+    )
     output = run_assign(tmp_path, nb)
     assert len(cases(output, "autograder")) == 2
     assert [c["code"] for c in cases(output, "student")] == [">>> x == 2\nTrue"]
@@ -101,7 +121,11 @@ def test_submit_only_in_a_test_config(tmp_path):
 
 def test_submit_only_points_stay_with_their_cases(tmp_path):
     nb = master_notebook(
-        [code_cell("x == 2", "True"), code_cell("# SUBMIT_ONLY\nx > 1", "True"), code_cell("x < 3", "True")],
+        [
+            code_cell("x == 2", "True"),
+            code_cell("# SUBMIT_ONLY\nx > 1", "True"),
+            code_cell("x < 3", "True"),
+        ],
         question_config={"points": [1, 2, 3]},
     )
     output = run_assign(tmp_path, nb)
@@ -124,9 +148,12 @@ def test_a_question_without_hidden_cases_leaves_it_out(tmp_path):
 
 
 def test_an_exception_based_test_file_says_so_too(tmp_path):
-    test = 'def test_q1(x):\n    assert x == 2\n\ntest_q1(x)'
-    hidden = '# HIDDEN\ndef test_q1b(x):\n    assert x > 1\n\ntest_q1b(x)'
-    nb = master_notebook([code_cell(test), code_cell(hidden)], assignment_config={"tests": {"files": True, "ok_format": False}})
+    test = "def test_q1(x):\n    assert x == 2\n\ntest_q1(x)"
+    hidden = "# HIDDEN\ndef test_q1b(x):\n    assert x > 1\n\ntest_q1b(x)"
+    nb = master_notebook(
+        [code_cell(test), code_cell(hidden)],
+        assignment_config={"tests": {"files": True, "ok_format": False}},
+    )
     output = run_assign(tmp_path, nb)
     env = {}
     exec((output / "student" / "tests" / "q1.py").read_text(), env)

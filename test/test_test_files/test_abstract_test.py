@@ -89,9 +89,9 @@ def test_repr():
             (
                 "<strong><p><pre style='display: inline;'>foo</pre> results:</p>"
                 '<font color="#a03196"><ul style="list-style: none;">'
-                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q1 q1 body</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q1H q1 body</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">🙀 <samp>This part has hidden tests -- check you answers carefully!</samp></li>"
+                '<li style="padding: 10px 0 0 0;">✅ <samp>q1 q1 body</samp></li>'
+                '<li style="padding: 10px 0 0 0;">✅ <samp>q1H q1 body</samp></li>'
+                '<li style="padding: 10px 0 0 0;">🙀 <samp>This part has hidden tests -- check you answers carefully!</samp></li>'
                 "</ul></font></strong>"
             ),
         ),
@@ -108,13 +108,13 @@ def test_repr():
             (
                 "<strong><p><pre style='display: inline;'>foo</pre> results:</p>"
                 '<font color="#a03196"><ul style="list-style: none;">'
-                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q1 q1 body</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q1H q1 body</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q2 q2 success</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q2H q2H success</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q3 q3 body</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q3H q3 body</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">🙀 <samp>This part has hidden tests -- check you answers carefully!</samp></li>"
+                '<li style="padding: 10px 0 0 0;">✅ <samp>q1 q1 body</samp></li>'
+                '<li style="padding: 10px 0 0 0;">✅ <samp>q1H q1 body</samp></li>'
+                '<li style="padding: 10px 0 0 0;">✅ <samp>q2 q2 success</samp></li>'
+                '<li style="padding: 10px 0 0 0;">✅ <samp>q2H q2H success</samp></li>'
+                '<li style="padding: 10px 0 0 0;">✅ <samp>q3 q3 body</samp></li>'
+                '<li style="padding: 10px 0 0 0;">✅ <samp>q3H q3 body</samp></li>'
+                '<li style="padding: 10px 0 0 0;">🙀 <samp>This part has hidden tests -- check you answers carefully!</samp></li>'
                 "</ul></font></strong>"
             ),
         ),
@@ -131,13 +131,13 @@ def test_repr():
             (
                 "<strong><p><pre style='display: inline;'>foo</pre> results:</p>"
                 '<font color="#a03196"><ul style="list-style: none;">'
-                "<li style=\"padding: 10px 0 0 0;\">❌ <samp>q1 q1 body</samp><pre style=\"color:#a03196;\">      :(</pre></li>\n"
-                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q1H q1 body</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q2 q2 success</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">❌ <samp>q2H q2 body</samp><pre style=\"color:#a03196;\">      :(</pre></li>\n"
-                "<li style=\"padding: 10px 0 0 0;\">❌ <samp>q3 q3 failure</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">❌ <samp>q3H q3H failure</samp></li>"
-                "<li style=\"padding: 10px 0 0 0;\">🙀 <samp>This part has hidden tests -- check you answers carefully!</samp></li>"
+                '<li style="padding: 10px 0 0 0;">❌ <samp>q1 q1 body</samp><pre style="color:#a03196;">      :(</pre></li>\n'
+                '<li style="padding: 10px 0 0 0;">✅ <samp>q1H q1 body</samp></li>'
+                '<li style="padding: 10px 0 0 0;">✅ <samp>q2 q2 success</samp></li>'
+                '<li style="padding: 10px 0 0 0;">❌ <samp>q2H q2 body</samp><pre style="color:#a03196;">      :(</pre></li>\n'
+                '<li style="padding: 10px 0 0 0;">❌ <samp>q3 q3 failure</samp></li>'
+                '<li style="padding: 10px 0 0 0;">❌ <samp>q3H q3H failure</samp></li>'
+                '<li style="padding: 10px 0 0 0;">🙀 <samp>This part has hidden tests -- check you answers carefully!</samp></li>'
                 "</ul></font></strong>"
             ),
         ),
@@ -688,13 +688,7 @@ def test_to_dict():
                 "q3H": False,
             },
             True,
-            (
-                "foo results:\n"
-                "    ❌ q1 q1 body\n"
-                "          :(\n"
-                "\n"
-                "    ❌ q3 q3 failure"
-            ),
+            ("foo results:\n" "    ❌ q1 q1 body\n" "          :(\n" "\n" "    ❌ q3 q3 failure"),
         ),
     ],
 )
@@ -711,9 +705,7 @@ def test_summary(test_cases_override, test_case_results, public_only, want):
 # CS104: the results display
 
 
-DOCTEST_FAILURE = (
-    "Failed example:\n    check(x < 3)\nExpected:\n    True\nGot:\n    False\n"
-)
+DOCTEST_FAILURE = "Failed example:\n    check(x < 3)\nExpected:\n    True\nGot:\n    False\n"
 EXCEPTION_FAILURE = (
     "Failed example:\n    check(y == 1)\nException raised:\n    Traceback (most recent call last):\n"
     "      ...\n    NameError: name 'y' is not defined\n"
@@ -730,22 +722,34 @@ def results_for(*cases):
 def test_the_default_message_is_the_statement_checked():
     tc = TestCase("q1.1:", ">>> x = 3\n>>> check(x < 3)\nTrue", False, 1, None, None)
     assert tc.default_message() == "check(x < 3)\nTrue"
-    assert TestCase("q1.1:", ">>> check(x < 3)", False, 1, None, None).default_message() == "check(x < 3)"
+    assert (
+        TestCase("q1.1:", ">>> check(x < 3)", False, 1, None, None).default_message()
+        == "check(x < 3)"
+    )
 
 
 def test_a_failure_shows_what_the_test_got():
-    tf = results_for((make_test_case(name="q1.1:", body=">>> check(x < 3)"), False, DOCTEST_FAILURE))
+    tf = results_for(
+        (make_test_case(name="q1.1:", body=">>> check(x < 3)"), False, DOCTEST_FAILURE)
+    )
     assert tf.summary() == "q1 results:\n    ❌ q1.1: check(x < 3)\n          False"
-    assert "<pre style=\"color:#a03196;\">      False\n</pre>" in tf._repr_html_()
+    assert '<pre style="color:#a03196;">      False\n</pre>' in tf._repr_html_()
 
 
 def test_an_exception_shows_its_last_line():
-    tf = results_for((make_test_case(name="q1.1:", body=">>> check(y == 1)"), False, EXCEPTION_FAILURE))
-    assert tf.summary() == "q1 results:\n    ❌ q1.1: check(y == 1)\n          NameError: name 'y' is not defined"
+    tf = results_for(
+        (make_test_case(name="q1.1:", body=">>> check(y == 1)"), False, EXCEPTION_FAILURE)
+    )
+    assert (
+        tf.summary()
+        == "q1 results:\n    ❌ q1.1: check(y == 1)\n          NameError: name 'y' is not defined"
+    )
 
 
 def test_a_failure_message_the_same_as_the_success_message_still_shows_the_output():
-    tc = make_test_case(name="q1.1:", body=">>> check(x < 3)", success_message="x", failure_message="x")
+    tc = make_test_case(
+        name="q1.1:", body=">>> check(x < 3)", success_message="x", failure_message="x"
+    )
     tf = results_for((tc, False, DOCTEST_FAILURE))
     assert tf.summary() == "q1 results:\n    ❌ q1.1: x\n          False"
 
@@ -761,4 +765,7 @@ def test_no_hidden_line_without_hidden_cases():
     tf = results_for((make_test_case(name="q1.1:"), True, None))
     assert "hidden tests" not in tf._repr_html_()
     tf.has_hidden = True
-    assert "🙀 <samp>This part has hidden tests -- check you answers carefully!</samp>" in tf._repr_html_()
+    assert (
+        "🙀 <samp>This part has hidden tests -- check you answers carefully!</samp>"
+        in tf._repr_html_()
+    )

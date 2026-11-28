@@ -292,9 +292,20 @@ def test_has_hidden_is_read_from_the_spec():
     """CS104: a student's copy of a test file records that the question has hidden cases."""
     from otter.test_files.ok_test import OKTestFile
 
-    spec = {"name": "q1", "points": 1, "has_hidden": True,
-            "suites": [{"cases": [{"code": ">>> 1 == 1\nTrue", "hidden": False, "locked": False}],
-                        "scored": True, "setup": "", "teardown": "", "type": "doctest"}]}
+    spec = {
+        "name": "q1",
+        "points": 1,
+        "has_hidden": True,
+        "suites": [
+            {
+                "cases": [{"code": ">>> 1 == 1\nTrue", "hidden": False, "locked": False}],
+                "scored": True,
+                "setup": "",
+                "teardown": "",
+                "type": "doctest",
+            }
+        ],
+    }
     assert OKTestFile.from_spec(spec).has_hidden is True
     del spec["has_hidden"]
     assert OKTestFile.from_spec(spec).has_hidden is False

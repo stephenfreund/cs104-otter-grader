@@ -448,7 +448,9 @@ def test_tests_dir_preferred_in_grading_mode(metadata_tests_nb):
 @mock.patch("otter.check.notebook.grade_zip_file")
 @mock.patch("otter.check.notebook.zipfile.ZipFile")
 @mock.patch("otter.check.notebook.export_notebook")
-def test_export_runs_the_public_test_cases(mocked_export, mocked_zf, mocked_grade, write_notebook, capsys):
+def test_export_runs_the_public_test_cases(
+    mocked_export, mocked_zf, mocked_grade, write_notebook, capsys
+):
     """CS104: students' own tests are the public ones; the rest run on submission."""
     write_notebook(nbf.v4.new_notebook())
     mocked_grade.return_value.summary.return_value = "q1 results:  ✅ All test cases passed!\n"

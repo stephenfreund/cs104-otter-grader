@@ -109,7 +109,9 @@ class TestFile(ABC):
             output = output[output.index("\nGot:\n") + len("\nGot:\n") :]
         elif "\nException raised:\n" in output:
             output = output.strip().split("\n")[-1]
-        return (tc.failure_message if tc.failure_message is not None else tc.default_message()), output
+        return (
+            tc.failure_message if tc.failure_message is not None else tc.default_message()
+        ), output
 
     @staticmethod
     def _success(tcr: "TestCaseResult") -> str:
@@ -119,7 +121,9 @@ class TestFile(ABC):
 
     def _repr_html_(self):
         li_style = "padding: 10px 0 0 0;"
-        ret = f"<strong><p><pre style='display: inline;'>{html.escape(self.name)}</pre> results:</p>"
+        ret = (
+            f"<strong><p><pre style='display: inline;'>{html.escape(self.name)}</pre> results:</p>"
+        )
         ret += '<font color="#a03196"><ul style="list-style: none;">'
         for tcr in self.test_case_results:
             name = html.escape(tcr.test_case.name)

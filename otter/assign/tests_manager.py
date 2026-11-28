@@ -393,9 +393,7 @@ class AssignmentTestsManager:
                     tc for tc, keep in zip(test_info["test_cases"], kept) if keep
                 ]
                 if isinstance(test_info["points"], list):
-                    test_info["points"] = [
-                        p for p, keep in zip(test_info["points"], kept) if keep
-                    ]
+                    test_info["points"] = [p for p, keep in zip(test_info["points"], kept) if keep]
 
             test = self._format_test(
                 test_info["name"],
