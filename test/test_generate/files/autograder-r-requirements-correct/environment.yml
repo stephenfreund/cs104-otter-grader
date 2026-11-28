@@ -5,6 +5,7 @@ dependencies:
   - python=3.13
   - pip
   - jupyter_server
+  - git
   - c-compiler
   - cxx-compiler
   - zlib

@@ -49,6 +49,8 @@ class CondaEnvironment:
                 f"python={self.python_version}",
                 "pip",
                 "jupyter_server",
+                # CS104: pip installs this fork from its git tag (pip_requirement), which needs git.
+                "git",
             ],
         }
 
