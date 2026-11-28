@@ -32,7 +32,7 @@ mamba run -n otter-env bash -c "playwright install-deps && playwright install ch
 # install PDF generation dependencies if enabled
 if cat /autograder/source/otter_config.json | jq -e '[.pdf, .token] | any'; then
     # install pandoc
-    wget -nv https://github.com/jgm/pandoc/releases/download/3.1.11.1/pandoc-3.1.11.1-1-amd64.deb \
+    wget -nv https://github.com/jgm/pandoc/releases/download/3.1.11.1/pandoc-3.1.11.1-1-$(dpkg --print-architecture).deb \
         -O /tmp/pandoc.deb
     dpkg -i /tmp/pandoc.deb
 
