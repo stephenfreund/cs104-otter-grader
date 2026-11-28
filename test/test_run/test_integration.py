@@ -587,25 +587,10 @@ def test_rmd(load_config, expected_rmd_results, subtests):
             pc_rmd = re.sub(r"^x <- 2$", "x <- 50", orig_rmd, flags=re.MULTILINE)
             expected_results = copy.deepcopy(expected_rmd_results)
             expected_results["tests"][1]["score"] = 2
-            expected_results["tests"][1]["output"] = dedent("""\
-                    q1 results:
-                        q1 - 1 result:
-
-                        q1 - 2 result:
-
-                        q1 - 3 result:
-                            Expected `x` to equal 2.
-                            Differences:
-                            1/1 mismatches
-                            [1] 50 - 2 == 48
-
-                        q1d result:
-                            Expected `as.character(x)` to equal "2".
-                            Differences:
-                            1/1 mismatches
-                            x[1]: "50"
-                            y[1]: "2"
-                """.rstrip())
+            # CS104: a cross for each failed case, with its code and output
+            expected_results["tests"][1][
+                "output"
+            ] = 'q1 results:\n    ❌ q1 - 3 {\n        testthat::expect_equal(x, 2)\n    }\n          Expected `x` to equal 2.\n          Differences:\n          1/1 mismatches\n          [1] 50 - 2 == 48\n\n    ❌ q1d {\n        testthat::expect_equal(as.character(x), "2")\n    }\n          Expected `as.character(x)` to equal "2".\n          Differences:\n          1/1 mismatches\n          x[1]: "50"\n          y[1]: "2"'
             perform_test(pc_rmd, expected_results)
 
     finally:
@@ -675,25 +660,10 @@ def test_qmd(load_config, expected_qmd_results, subtests):
             pc_qmd = re.sub(r"^x <- 2$", "x <- 50", orig_qmd, flags=re.MULTILINE)
             expected_results = copy.deepcopy(expected_qmd_results)
             expected_results["tests"][1]["score"] = 2
-            expected_results["tests"][1]["output"] = dedent("""\
-                    q1 results:
-                        q1 - 1 result:
-
-                        q1 - 2 result:
-
-                        q1 - 3 result:
-                            Expected `x` to equal 2.
-                            Differences:
-                            1/1 mismatches
-                            [1] 50 - 2 == 48
-
-                        q1d result:
-                            Expected `as.character(x)` to equal "2".
-                            Differences:
-                            1/1 mismatches
-                            x[1]: "50"
-                            y[1]: "2"
-                """.rstrip())
+            # CS104: a cross for each failed case, with its code and output
+            expected_results["tests"][1][
+                "output"
+            ] = 'q1 results:\n    ❌ q1 - 3 {\n        testthat::expect_equal(x, 2)\n    }\n          Expected `x` to equal 2.\n          Differences:\n          1/1 mismatches\n          [1] 50 - 2 == 48\n\n    ❌ q1d {\n        testthat::expect_equal(as.character(x), "2")\n    }\n          Expected `as.character(x)` to equal "2".\n          Differences:\n          1/1 mismatches\n          x[1]: "50"\n          y[1]: "2"'
             perform_test(pc_qmd, expected_results)
 
     finally:
