@@ -45,7 +45,7 @@ notebooks that run on Colab, install this fork from the same tag.
 
 [`SYNCING.md`](SYNCING.md) lists every difference, what was not carried over from the earlier
 CS104 fork, and how the fork is kept up to date with upstream. The plan behind the fork is
-[`docs/foundation-plan.md`](https://github.com/stephenfreund/cs104-toolbox/blob/foundation/docs/foundation-plan.md)
+[`docs/foundation-plan.md`](https://github.com/stephenfreund/cs104-toolbox/blob/main/docs/foundation-plan.md)
 in cs104-toolbox.
 
 ## Developing
