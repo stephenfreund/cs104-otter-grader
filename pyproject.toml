@@ -27,7 +27,7 @@ otter = "otter.cli:cli"
 gmail_oauth2 = "otter.plugins.builtin.gmail_notifications.bin.gmail_oauth2:main"
 
 [tool.poetry.dependencies]
-python = "^3.10"
+python = "^3.12"
 click = "^8.1.7"
 dill = ">=0.3.0"
 fica = ">=0.4.1"

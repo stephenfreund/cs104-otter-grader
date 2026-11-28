@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - master
+      - foundation
       - beta
       - release
   pull_request:
     branches:
       - master
+      - foundation
       - beta
       - release
       - temp
