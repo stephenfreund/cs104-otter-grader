@@ -1,6 +1,6 @@
 # Otter-Grader: the CS104 fork
 
-[![Run tests](https://github.com/stephenfreund/cs104-otter-grader/actions/workflows/run-tests.yml/badge.svg?branch=foundation)](https://github.com/stephenfreund/cs104-otter-grader/actions/workflows/run-tests.yml)
+[![Run tests](https://github.com/stephenfreund/cs104-otter-grader/actions/workflows/run-tests.yml/badge.svg?branch=master)](https://github.com/stephenfreund/cs104-otter-grader/actions/workflows/run-tests.yml)
 
 This is the fork of Berkeley's [Otter-Grader](https://github.com/ucbds-infra/otter-grader) used by
 CSCI 104 (Data Science and Computing for All) at Williams College. It keeps the package name
