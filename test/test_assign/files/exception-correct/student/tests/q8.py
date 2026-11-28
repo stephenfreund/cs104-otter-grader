@@ -4,6 +4,7 @@ OK_FORMAT = False
 
 name = "q8"
 points = None
+has_hidden = True
 
 @test_case(points=None, hidden=False)
 def test_len(z):

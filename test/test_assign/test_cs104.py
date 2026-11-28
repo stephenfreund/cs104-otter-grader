@@ -106,3 +106,28 @@ def test_submit_only_points_stay_with_their_cases(tmp_path):
     )
     output = run_assign(tmp_path, nb)
     assert read_test_file(output / "student" / "tests" / "q1.py")["points"] == [1, 3]
+
+
+def test_a_question_with_hidden_cases_says_so(tmp_path):
+    """Students' copies leave the hidden cases out, but record that there are some."""
+    nb = master_notebook([code_cell("x == 2", "True"), code_cell("# HIDDEN\nx > 1", "True")])
+    output = run_assign(tmp_path, nb)
+    for kind in ("student", "autograder"):
+        assert read_test_file(output / kind / "tests" / "q1.py")["has_hidden"] is True
+
+
+def test_a_question_without_hidden_cases_leaves_it_out(tmp_path):
+    nb = master_notebook([code_cell("x == 2", "True"), code_cell("# SUBMIT_ONLY\nx > 1", "True")])
+    output = run_assign(tmp_path, nb)
+    for kind in ("student", "autograder"):
+        assert "has_hidden" not in read_test_file(output / kind / "tests" / "q1.py")
+
+
+def test_an_exception_based_test_file_says_so_too(tmp_path):
+    test = 'def test_q1(x):\n    assert x == 2\n\ntest_q1(x)'
+    hidden = '# HIDDEN\ndef test_q1b(x):\n    assert x > 1\n\ntest_q1b(x)'
+    nb = master_notebook([code_cell(test), code_cell(hidden)], assignment_config={"tests": {"files": True, "ok_format": False}})
+    output = run_assign(tmp_path, nb)
+    env = {}
+    exec((output / "student" / "tests" / "q1.py").read_text(), env)
+    assert env["has_hidden"] is True

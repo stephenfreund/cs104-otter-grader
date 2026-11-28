@@ -1,6 +1,7 @@
 OK_FORMAT = True
 
-test = {   'name': 'q1',
+test = {   'has_hidden': True,
+    'name': 'q1',
     'points': None,
     'suites': [   {   'cases': [   {   'code': '>>> isinstance(x, int)\nTrue',
                                        'failure_message': 'This is not an int.',

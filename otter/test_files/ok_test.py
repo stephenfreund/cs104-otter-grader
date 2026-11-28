@@ -134,7 +134,10 @@ class OKTestFile(TestFile):
         # grab whether the tests are all-or-nothing
         all_or_nothing = test_spec.get("all_or_nothing", False)
 
-        return cls(test_spec["name"], path, test_cases, all_or_nothing)
+        # whether the question has hidden cases, left out of a student's copy of this file
+        has_hidden = test_spec.get("has_hidden", False)
+
+        return cls(test_spec["name"], path, test_cases, all_or_nothing, has_hidden)
 
     @classmethod
     def from_metadata(cls, s: Any, path: str) -> "OKTestFile":

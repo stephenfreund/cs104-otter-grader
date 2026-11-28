@@ -1,6 +1,7 @@
 OK_FORMAT = True
 
 test = {   'all_or_nothing': True,
+    'has_hidden': True,
     'name': 'q1',
     'points': None,
     'suites': [   {   'cases': [   {   'code': '>>> isinstance(x, int)\nTrue',

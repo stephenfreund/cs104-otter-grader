@@ -83,6 +83,8 @@ class RAssignmentTestsManager(AssignmentTestsManager):
         points: Optional[Union[int, float, list[Optional[Union[int, float]]]]],
         all_or_nothing: bool,
         test_cases: list[TestCase],
+        has_hidden: bool = False,
     ) -> str:
+        # ottr's test files have no place to record has_hidden, so it is left out for R.
         template_data = {"name": name, "test_cases": test_cases}
         return OTTR_TEST_FILE_TEMPLATE.render(**template_data)

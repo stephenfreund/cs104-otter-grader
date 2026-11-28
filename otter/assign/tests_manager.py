@@ -29,7 +29,8 @@ from otter.test_files import test_case
 
 name = "{{ name }}"
 points = {{ points }}{% if all_or_nothing %}
-all_or_nothing = True{% endif %}
+all_or_nothing = True{% endif %}{% if has_hidden %}
+has_hidden = True{% endif %}
 
 {% for tc in test_cases %}@test_case(points={{ tc.points }}, hidden={{ tc.hidden }}{% if tc.success_message is not none %}, 
     success_message="{{ tc.success_message }}"{% endif %}{% if tc.failure_message is not none %}, 
@@ -309,6 +310,7 @@ class AssignmentTestsManager:
         points: Union[int, float, list[Union[int, float, None]], None],
         all_or_nothing: bool,
         test_cases: list[TestCase],
+        has_hidden: bool = False,
     ) -> Union[str, dict[str, Any]]:
         """
         Format the test cases for a question based on the assignment config.
@@ -320,6 +322,8 @@ class AssignmentTestsManager:
             all_or_nothing (``bool``): the ``all_or_nothing`` configuration from the question
                 config
             test_cases (``list[TestCase]``): the test cases for the question
+            has_hidden (``bool``): whether the question has hidden test cases, which may have been
+                left out of ``test_cases``
 
         Returns:
             ``dict | str``: the formatted test file
@@ -332,6 +336,9 @@ class AssignmentTestsManager:
             # Only set all_or_nothing if it's true, since it defaults to false.
             if all_or_nothing:
                 test["all_or_nothing"] = True
+            # Only set has_hidden if it's true, since it defaults to false.
+            if has_hidden:
+                test["has_hidden"] = True
             test["suites"] = [self._create_ok_test_suite(test_cases)]
 
         else:
@@ -339,6 +346,7 @@ class AssignmentTestsManager:
                 "name": name,
                 "points": points,
                 "all_or_nothing": all_or_nothing,
+                "has_hidden": has_hidden,
                 "test_cases": test_cases,
                 "OK_FORMAT_VARNAME": OK_FORMAT_VARNAME,
             }
@@ -376,6 +384,7 @@ class AssignmentTestsManager:
 
             test_info = self._create_test_file_info(test_name)
             test_path = os.path.join(test_dir, test_name + test_ext)
+            has_hidden = any(tc.hidden for tc in test_info["test_cases"])
 
             if not include_hidden:
                 # Students' tests leave out hidden cases and those run only on submission.
@@ -393,6 +402,7 @@ class AssignmentTestsManager:
                 test_info["points"],
                 test_info["all_or_nothing"],
                 test_info["test_cases"],
+                has_hidden,
             )
 
             if use_files:

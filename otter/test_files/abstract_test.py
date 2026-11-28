@@ -83,6 +83,9 @@ class TestFile(ABC):
     _score: Optional[Union[int, float]]
     """an override for the overall score for this test file"""
 
+    has_hidden: bool
+    """whether the question has hidden test cases, which a student's own tests leave out"""
+
     def _repr_html_(self):
         if self.passed_all:
             all_passed_emoji = random.choice(["🍀", "🎉", "🌈", "🙌", "🚀", "🌟", "✨", "💯"])
@@ -109,7 +112,12 @@ class TestFile(ABC):
         return self.summary()
 
     def __init__(
-        self, name: str, path: str, test_cases: list[TestCase], all_or_nothing: bool = True
+        self,
+        name: str,
+        path: str,
+        test_cases: list[TestCase],
+        all_or_nothing: bool = True,
+        has_hidden: bool = False,
     ):
         self.name = name
         self.path = path
@@ -117,6 +125,7 @@ class TestFile(ABC):
         self.all_or_nothing = all_or_nothing
         self.test_case_results = []
         self._score = None
+        self.has_hidden = has_hidden or any(tc.hidden for tc in test_cases)
 
     @staticmethod
     def resolve_test_file_points(
