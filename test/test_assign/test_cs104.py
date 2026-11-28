@@ -1,0 +1,75 @@
+"""Tests for what the CS104 fork changes in ``otter assign``."""
+
+import nbformat as nbf
+import pytest
+
+from otter.assign import main as assign
+from otter.utils import dump_yaml
+
+
+def code_cell(source, output=None):
+    """A code cell, with the text a test expects as its output (or none)."""
+    cell = nbf.v4.new_code_cell(source)
+    cell.pop("id", None)
+    if output is not None:
+        cell.outputs = [nbf.v4.new_output("execute_result", data={"text/plain": output},
+                                          execution_count=1)]
+        cell.execution_count = 1
+    return cell
+
+
+def raw_cell(source):
+    cell = nbf.v4.new_raw_cell(source)
+    cell.pop("id", None)
+    return cell
+
+
+def master_notebook(tests, question_config=None, assignment_config=None):
+    """A master notebook with one question, q1, whose test cells are ``tests``."""
+    question = {"name": "q1", "manual": False, **(question_config or {})}
+    nb = nbf.v4.new_notebook()
+    nb.cells = [
+        raw_cell("# ASSIGNMENT CONFIG\n" + dump_yaml({"tests": {"files": True}, **(assignment_config or {})})),
+        raw_cell("# BEGIN QUESTION\n" + dump_yaml(question)),
+        raw_cell("# BEGIN SOLUTION"),
+        code_cell("x = 2 # SOLUTION"),
+        raw_cell("# END SOLUTION"),
+        raw_cell("# BEGIN TESTS"),
+        *tests,
+        raw_cell("# END TESTS"),
+        raw_cell("# END QUESTION"),
+    ]
+    nb.nbformat, nb.nbformat_minor = 4, 4
+    nb.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
+    nb.metadata["language_info"] = {"name": "python"}
+    return nb
+
+
+def run_assign(tmp_path, nb):
+    nb_path = tmp_path / "master.ipynb"
+    nbf.write(nb, nb_path)
+    assign(str(nb_path), str(tmp_path / "output"), no_run_tests=True)
+    return tmp_path / "output"
+
+
+def read_test_file(path):
+    """The ``test`` dict of an OK-format test file."""
+    env = {}
+    exec(path.read_text(), env)
+    return env["test"]
+
+
+def cases(output, kind):
+    return read_test_file(output / kind / "tests" / "q1.py")["suites"][0]["cases"]
+
+
+def test_points_stay_with_their_cases_when_hidden_cases_are_left_out(tmp_path):
+    """Upstream paired the remaining cases with the first points in the list, not their own."""
+    nb = master_notebook(
+        [code_cell("x == 2", "True"), code_cell("# HIDDEN\nx > 1", "True"), code_cell("x < 3", "True")],
+        question_config={"points": [1, 2, 3]},
+    )
+    output = run_assign(tmp_path, nb)
+    assert read_test_file(output / "autograder" / "tests" / "q1.py")["points"] == [1, 2, 3]
+    assert read_test_file(output / "student" / "tests" / "q1.py")["points"] == [1, 3]
+    assert [c["code"] for c in cases(output, "student")] == [">>> x == 2\nTrue", ">>> x < 3\nTrue"]

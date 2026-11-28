@@ -375,12 +375,13 @@ class AssignmentTestsManager:
             test_path = os.path.join(test_dir, test_name + test_ext)
 
             if not include_hidden:
-                test_info["test_cases"] = [tc for tc in test_info["test_cases"] if not tc.hidden]
+                kept = [not tc.hidden for tc in test_info["test_cases"]]
+                test_info["test_cases"] = [
+                    tc for tc, keep in zip(test_info["test_cases"], kept) if keep
+                ]
                 if isinstance(test_info["points"], list):
                     test_info["points"] = [
-                        p
-                        for tc, p in zip(test_info["test_cases"], test_info["points"])
-                        if not tc.hidden
+                        p for p, keep in zip(test_info["points"], kept) if keep
                     ]
 
             test = self._format_test(
