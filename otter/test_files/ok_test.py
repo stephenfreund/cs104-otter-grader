@@ -13,6 +13,24 @@ from .abstract_test import TestCase, TestCaseResult, TestFile
 from ..utils import hide_outputs
 
 
+def _rewrite_checks(examples: list, global_environment: dict[str, Any]):
+    """
+    Let a course's ``check`` see its statements as text, as it does in the notebook (CS104). When
+    the ``check`` being graded has a ``rewrite`` (cs104's does), each example's code is rewritten
+    by it, so that ``check(len(numbers) == 3)`` with ``numbers`` still ``...`` reports the blank
+    rather than Python's ``TypeError``. Otter itself knows nothing of cs104.
+    """
+    rewrite = getattr(global_environment.get("check"), "rewrite", None)
+    if not callable(rewrite):
+        return
+    for example in examples:
+        if isinstance(example, doctest.Example):
+            try:
+                example.source = rewrite(example.source)
+            except Exception:
+                pass  # the example runs as written
+
+
 def run_doctest(
     name: str, doctest_string: str, global_environment: dict[str, Any]
 ) -> tuple[bool, str]:
@@ -30,6 +48,7 @@ def run_doctest(
         ``tuple[bool, str]``: results from running the test
     """
     examples = doctest.DocTestParser().parse(doctest_string, name)
+    _rewrite_checks(examples, global_environment)
     test = doctest.DocTest(
         [e for e in examples if isinstance(e, doctest.Example)],
         global_environment,

@@ -12,7 +12,7 @@ knows what to keep. The plan behind the fork is `docs/foundation-plan.md` in
 | --- | --- |
 | Upstream base | `master` at `6fdd986` (14 November 2026), 20 commits past the `v7.0.0` tag |
 | Old CS104 fork | `cs104williams/cs104-otter-grader`, not merged: its features were re-applied by hand |
-| Fork version | 1.0.1, the fork's own numbering (`otter/version.py`, `pyproject.toml`) |
+| Fork version | 1.0.2, the fork's own numbering (`otter/version.py`, `pyproject.toml`) |
 | Python | 3.12 and 3.13 |
 
 ## How to sync
@@ -43,6 +43,11 @@ Once a year, in early summer:
 - **Points stay with their cases** when hidden or `submit_only` cases are left out of students'
   tests (`write_tests`). Upstream paired the remaining cases with the first points in the list.
   This is a bug fix worth offering upstream.
+- **A course's `check` sees its statements as text** (`_rewrite_checks` in `ok_test.py`, 1.0.2):
+  when the graded namespace's `check` has a `rewrite` (cs104's does), each doctest example is
+  rewritten by it before it runs, as the notebook rewrites a cell. So `check(len(numbers) == 3)`
+  with `numbers` still `...` reports the blank, not Python's `TypeError`. Otter never imports
+  cs104; a failing rewrite leaves the example as written. Tests: `test/test_test_files/test_ok_test.py`.
 
 ### Results display (`otter/test_files/abstract_test.py`)
 

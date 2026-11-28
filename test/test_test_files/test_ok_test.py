@@ -311,3 +311,44 @@ def test_has_hidden_is_read_from_the_spec():
     assert OKTestFile.from_spec(spec).has_hidden is False
     spec["suites"][0]["cases"][0]["hidden"] = True
     assert OKTestFile.from_spec(spec).has_hidden is True
+
+
+def test_a_check_with_rewrite_sees_its_statements_as_text():
+    """A course's check with a rewrite, as cs104's has, gets each example's code rewritten (CS104)."""
+    from otter.test_files.ok_test import run_doctest
+
+    def check(*statements):
+        print(*statements)
+
+    check.rewrite = lambda source: "check.statements('len(numbers) == 3')\n"
+    check.statements = lambda *texts: print("as text:", *texts)
+
+    # Rewritten, the statement is never evaluated, so there is no TypeError.
+    passed, output = run_doctest(
+        "q",
+        ">>> check(len(numbers) == 3)\nas text: len(numbers) == 3\n",
+        {"check": check, "numbers": ...},
+    )
+    assert passed, output
+
+    def plain(*statements):
+        print(*statements)
+
+    passed, output = run_doctest(
+        "q", ">>> check(len(numbers) == 3)\n", {"check": plain, "numbers": ...}
+    )
+    assert not passed and "TypeError" in output  # no rewrite: as before
+
+
+def test_a_failing_rewrite_leaves_the_code_as_written():
+    from otter.test_files.ok_test import run_doctest
+
+    def check(value):
+        print(value)
+
+    def rewrite(source):
+        raise RuntimeError
+
+    check.rewrite = rewrite
+    passed, _ = run_doctest("q", ">>> check(1 == 1)\nTrue\n", {"check": check})
+    assert passed
