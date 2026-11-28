@@ -126,11 +126,11 @@ def test_check():
 
     # CS104: a tick or a cross for each test case, with the statement it checks
     expected_reprs = {
-        "q1": "✅ q1.1: 1 == 1\nTrue\n✅ q1.2: 1 == 2\nFalse\n",
-        "q2": "\n❌ q2.1: 1 == 1\nFalse      True\n✅ q2.2: print(tqdm.__name__)\ntqdm\n",
-        "q3": "✅ q3.1: 1 == 1\nTrue\n✅ q3.2: 1 == 1\nTrue\n",
-        "q4": "✅ q4.1: square(2.5)\n6.25\n",
-        "q5": "✅ q5.1: negate(True ^ True)\nTrue\n",
+        "q1": "✅ q1.1: 1 == 1\n✅ q1.2: 1 == 2\n",
+        "q2": "\n❌ q2.1: 1 == 1      True\n✅ q2.2: print(tqdm.__name__)\n",
+        "q3": "✅ q3.1: 1 == 1\n✅ q3.2: 1 == 1\n",
+        "q4": "✅ q4.1: square(2.5)\n",
+        "q5": "✅ q5.1: negate(True ^ True)\n",
     }
 
     for q_path in TESTS_GLOB:

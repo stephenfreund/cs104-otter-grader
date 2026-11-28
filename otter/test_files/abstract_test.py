@@ -13,6 +13,43 @@ def _indent_output(text: str) -> str:
     return indent(dedent(text), "      ")
 
 
+def _check_arguments(statement: str) -> Optional[str]:
+    """For a statement that is one call of check(...), the text inside its parentheses; else None."""
+    if not (statement.startswith("check(") and statement.endswith(")")):
+        return None
+    inner = statement[len("check(") : -1]
+    depth = 0
+    for character in inner:
+        depth += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(character, 0)
+        if depth < 0:
+            return None  # check(a) and (b): not one call
+    return inner.strip() if depth == 0 else None
+
+
+_MARKS = ("✅", "❌", "– ")
+
+
+def _trim_check_report(output: str) -> str:
+    """
+    check's printed report, without its heading, and without the statement's own line when there
+    is only one, since the test case's line already names it (decision 43).
+    """
+    lines = output.strip("\n").split("\n")
+    if not lines or not lines[0].strip().startswith("Not yet:"):
+        return output
+    lines = lines[1:]
+    while lines and not lines[0].strip():
+        lines = lines[1:]
+    statements = [
+        i
+        for i, line in enumerate(lines)
+        if line.strip().startswith(_MARKS) and line.startswith("  ") and not line.startswith("   ")
+    ]
+    if len(statements) == 1:
+        lines = lines[: statements[0]] + lines[statements[0] + 1 :]
+    return dedent("\n".join(lines)).strip("\n") + "\n"
+
+
 @dataclass
 class TestCase:
     """
@@ -41,8 +78,18 @@ class TestCase:
     """whether this test case is left out of students' tests and run only on submission"""
 
     def default_message(self) -> str:
-        """The statement this test case checks (its last line of code), shown as its message."""
-        return str(self.body).split(">>> ")[-1].strip()
+        """
+        The statement this test case checks, shown as its message: its last statement, without the
+        output it expects. For check(...), the statements it checks (CS104, decision 43).
+        """
+        body = str(self.body)
+        if ">>> " not in body:
+            return body.strip()  # not a doctest, such as an R test: its code as it is
+        last = body.split(">>> ")[-1].split("\n")
+        lines = [last[0]] + [line[4:] for line in last[1:] if line.startswith("... ")]
+        statement = " ".join(line.strip() for line in lines).strip()
+        inner = _check_arguments(statement)
+        return inner if inner is not None else statement
 
 
 @dataclass
@@ -99,19 +146,20 @@ class TestFile(ABC):
     def _failure(tcr: "TestCaseResult") -> tuple[str, Optional[str]]:
         """
         What to show for a failed test case: its message, and the output under it (or ``None``
-        when its own failure message says it all).
+        when there is none). A failure message of its own goes above the output.
         """
         tc = tcr.test_case
-        if tc.failure_message is not None and tc.failure_message != tc.success_message:
-            return tc.failure_message, None
         output = tcr.message or ""
         if "\nGot:\n" in output:
-            output = output[output.index("\nGot:\n") + len("\nGot:\n") :]
+            output = _trim_check_report(
+                dedent(output[output.index("\nGot:\n") + len("\nGot:\n") :])
+            )
         elif "\nException raised:\n" in output:
             output = output.strip().split("\n")[-1]
-        return (
-            tc.failure_message if tc.failure_message is not None else tc.default_message()
-        ), output
+        # An instructor's failure message goes above the output, not instead of it (decision 44).
+        return (tc.failure_message if tc.failure_message is not None else tc.default_message()), (
+            output if output.strip() else None
+        )
 
     @staticmethod
     def _success(tcr: "TestCaseResult") -> str:

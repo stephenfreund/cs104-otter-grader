@@ -54,26 +54,18 @@ def test_otter_check_script():
     # CS104: a tick or a cross for each test case, with the statement it checks
     assert output.getvalue().strip() == dedent("""\
             ✅ q1.1: 1 == 1
-            True
             ✅ q1.2: 1 == 2
-            False
 
 
-            ❌ q2.1: 1 == 1
-            False      True
+            ❌ q2.1: 1 == 1      True
             ✅ q2.2: print(tqdm.__name__)
-            tqdm
 
             ✅ q3.1: 1 == 1
-            True
             ✅ q3.2: 1 == 1
-            True
 
             ✅ q4.1: square(2.5)
-            6.25
 
-            ✅ q5.1: negate(True ^ True)
-            True"""), "Did not pass correct tests"
+            ✅ q5.1: negate(True ^ True)"""), "Did not pass correct tests"
 
 
 def test_otter_check_notebook():
@@ -107,23 +99,15 @@ def test_otter_check_notebook():
     # CS104: a tick or a cross for each test case, with the statement it checks
     assert output.getvalue().strip() == dedent("""\
             ✅ q1.1: 1 == 1
-            True
             ✅ q1.2: 1 == 2
-            False
 
 
-            ❌ q2.1: 1 == 1
-            False      True
+            ❌ q2.1: 1 == 1      True
             ✅ q2.2: print(tqdm.__name__)
-            tqdm
 
             ✅ q3.1: 1 == 1
-            True
             ✅ q3.2: 1 == 1
-            True
 
             ✅ q4.1: square(2.5)
-            6.25
 
-            ✅ q5.1: negate(True ^ True)
-            True"""), "Did not pass correct tests"
+            ✅ q5.1: negate(True ^ True)"""), "Did not pass correct tests"

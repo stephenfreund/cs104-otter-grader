@@ -65,7 +65,7 @@ def test_repr():
         "✅ q1H q1 body\n"
         "✅ q2 q2 success\n"
         "\n❌ q2H q2 body      :(\n"
-        "\n❌ q3 q3 failure\n"
+        "\n❌ q3 q3 failure      :(\n"
         "✅ q3H q3 body\n"
     )
 
@@ -135,8 +135,8 @@ def test_repr():
                 '<li style="padding: 10px 0 0 0;">✅ <samp>q1H q1 body</samp></li>'
                 '<li style="padding: 10px 0 0 0;">✅ <samp>q2 q2 success</samp></li>'
                 '<li style="padding: 10px 0 0 0;">❌ <samp>q2H q2 body</samp><pre style="color:#a03196;">      :(</pre></li>\n'
-                '<li style="padding: 10px 0 0 0;">❌ <samp>q3 q3 failure</samp></li>'
-                '<li style="padding: 10px 0 0 0;">❌ <samp>q3H q3H failure</samp></li>'
+                '<li style="padding: 10px 0 0 0;">❌ <samp>q3 q3 failure</samp><pre style="color:#a03196;">      :(</pre></li>\n'
+                '<li style="padding: 10px 0 0 0;">❌ <samp>q3H q3H failure</samp><pre style="color:#a03196;">      :(</pre></li>\n'
                 '<li style="padding: 10px 0 0 0;">🙀 <samp>This part has hidden tests -- check you answers carefully!</samp></li>'
                 "</ul></font></strong>"
             ),
@@ -631,8 +631,10 @@ def test_to_dict():
                 "          :(\n"
                 "\n"
                 "    ❌ q3 q3 failure\n"
+                "          :(\n"
                 "\n"
-                "    ❌ q3H q3H failure"
+                "    ❌ q3H q3H failure\n"
+                "          :("
             ),
         ),
         (
@@ -688,7 +690,14 @@ def test_to_dict():
                 "q3H": False,
             },
             True,
-            ("foo results:\n" "    ❌ q1 q1 body\n" "          :(\n" "\n" "    ❌ q3 q3 failure"),
+            (
+                "foo results:\n"
+                "    ❌ q1 q1 body\n"
+                "          :(\n"
+                "\n"
+                "    ❌ q3 q3 failure\n"
+                "          :("
+            ),
         ),
     ],
 )
@@ -720,19 +729,16 @@ def results_for(*cases):
 
 
 def test_the_default_message_is_the_statement_checked():
-    tc = TestCase("q1.1:", ">>> x = 3\n>>> check(x < 3)\nTrue", False, 1, None, None)
-    assert tc.default_message() == "check(x < 3)\nTrue"
-    assert (
-        TestCase("q1.1:", ">>> check(x < 3)", False, 1, None, None).default_message()
-        == "check(x < 3)"
-    )
+    tc = TestCase("q1.1:", ">>> x = 3\n>>> x < 3\nTrue", False, 1, None, None)
+    assert tc.default_message() == "x < 3"  # without the output it expects
+    assert TestCase("q1.1:", ">>> check(x < 3)", False, 1, None, None).default_message() == "x < 3"
 
 
 def test_a_failure_shows_what_the_test_got():
     tf = results_for(
         (make_test_case(name="q1.1:", body=">>> check(x < 3)"), False, DOCTEST_FAILURE)
     )
-    assert tf.summary() == "q1 results:\n    ❌ q1.1: check(x < 3)\n          False"
+    assert tf.summary() == "q1 results:\n    ❌ q1.1: x < 3\n          False"
     assert '<pre style="color:#a03196;">      False\n</pre>' in tf._repr_html_()
 
 
@@ -742,7 +748,7 @@ def test_an_exception_shows_its_last_line():
     )
     assert (
         tf.summary()
-        == "q1 results:\n    ❌ q1.1: check(y == 1)\n          NameError: name 'y' is not defined"
+        == "q1 results:\n    ❌ q1.1: y == 1\n          NameError: name 'y' is not defined"
     )
 
 
@@ -757,8 +763,7 @@ def test_a_failure_message_the_same_as_the_success_message_still_shows_the_outpu
 def test_html_is_escaped():
     tf = results_for((make_test_case(name="q1.1:", body=">>> check(x < 3 and y > 1)"), True, None))
     html = tf._repr_html_()
-    assert "check(x &lt; 3 and y &gt; 1)" in html
-    assert "<samp>q1.1: check(x &lt; 3 and y &gt; 1)</samp>" in html
+    assert "<samp>q1.1: x &lt; 3 and y &gt; 1</samp>" in html
 
 
 def test_no_hidden_line_without_hidden_cases():
@@ -768,4 +773,77 @@ def test_no_hidden_line_without_hidden_cases():
     assert (
         "🙀 <samp>This part has hidden tests -- check you answers carefully!</samp>"
         in tf._repr_html_()
+    )
+
+
+# CS104: tests that are check(...) calls (decisions 13, 43, 44)
+
+CHECK_REPORT = (
+    "Failed example:\n    check(x == 2)\nExpected:\n      ✅ x == 2\nGot:\n"
+    "    Not yet: 0 of 1 check passed.\n    <BLANKLINE>\n      ❌ x == 2\n"
+    "            x             is   3\n            it should be       2\n"
+)
+
+
+def test_a_check_test_is_named_by_its_statement():
+    tc = TestCase("q1.1:", ">>> check(x == 2)\n  ✅ x == 2\n", False, 1, None, None)
+    assert tc.default_message() == "x == 2"
+    tc = TestCase(
+        "q1.1:", ">>> check(0 <= p <= 1, p > 0.5, hint='a proportion')", False, 1, None, None
+    )
+    assert tc.default_message() == "0 <= p <= 1, p > 0.5, hint='a proportion'"
+    tc = TestCase("q1.1:", ">>> check(a) and check(b)", False, 1, None, None)
+    assert tc.default_message() == "check(a) and check(b)"
+
+
+def test_a_passing_check_test():
+    tf = results_for(
+        (make_test_case(name="q1.1:", body=">>> check(x == 2)\n  ✅ x == 2\n"), True, None)
+    )
+    assert repr(tf) == "✅ q1.1: x == 2\n"
+
+
+def test_a_failed_check_shows_its_report_trimmed():
+    tf = results_for(
+        (
+            make_test_case(name="q1.1:", body=">>> check(x == 2)\n  ✅ x == 2\n"),
+            False,
+            CHECK_REPORT.replace("<BLANKLINE>", ""),
+        )
+    )
+    assert tf.summary() == (
+        "q1 results:\n"
+        "    ❌ q1.1: x == 2\n"
+        "          x             is   3\n"
+        "          it should be       2"
+    )
+
+
+def test_a_failure_message_goes_above_the_report():
+    tc = make_test_case(
+        name="q1.1:", body=">>> check(x == 2)\n  ✅ x == 2\n", failure_message="x should be 2"
+    )
+    tf = results_for((tc, False, CHECK_REPORT.replace("<BLANKLINE>", "")))
+    assert tf.summary() == (
+        "q1 results:\n"
+        "    ❌ q1.1: x should be 2\n"
+        "          x             is   3\n"
+        "          it should be       2"
+    )
+
+
+def test_several_statements_keep_their_marks():
+    report = (
+        "Failed example:\n    check(x > 0, x > 5)\nExpected:\n      ✅ x > 0\n      ✅ x > 5\nGot:\n"
+        "    Not yet: 1 of 2 checks passed.\n\n      ✅ x > 0\n      ❌ x > 5\n"
+        "            x                       is   3\n"
+    )
+    tc = make_test_case(name="q1.1:", body=">>> check(x > 0, x > 5)\n  ✅ x > 0\n  ✅ x > 5\n")
+    tf = results_for((tc, False, report))
+    assert tf.summary() == (
+        "q1 results:\n"
+        "    ❌ q1.1: x > 0, x > 5\n"
+        "          ✅ x > 0\n"
+        "          ❌ x > 5\n"
+        "                x                       is   3"
     )

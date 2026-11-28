@@ -98,7 +98,7 @@ def expected_results():
             {
                 "name": "Public Tests",
                 "visibility": "visible",
-                "output": "q1 results:  ✅ All test cases passed!\n\nq2 results:\n    ❌ q2.1: negate(True)\n    False\n          True\n\n    ❌ q2.2: negate(False)\n    True\n          False\n\nq3 results:  ✅ All test cases passed!\n\nq4 results:  ✅ All test cases passed!\n\nq6 results:  ✅ All test cases passed!\n\nq7 results:  ✅ All test cases passed!\n",
+                "output": "q1 results:  ✅ All test cases passed!\n\nq2 results:\n    ❌ q2.1: negate(True)\n          True\n\n    ❌ q2.2: negate(False)\n          False\n\nq3 results:  ✅ All test cases passed!\n\nq4 results:  ✅ All test cases passed!\n\nq6 results:  ✅ All test cases passed!\n\nq7 results:  ✅ All test cases passed!\n",
                 "status": "failed",
             },
             {
@@ -113,7 +113,7 @@ def expected_results():
                 "score": 0,
                 "max_score": 2.0,
                 "visibility": "hidden",
-                "output": "q2 results:\n    ❌ q2.1: negate(True)\n    False\n          True\n\n    ❌ q2.2: negate(False)\n    True\n          False\n\n    ❌ q2.3: negate(\"\")\n    True\n          ''\n\n    ❌ q2.4: negate(1)\n    False\n          1",
+                "output": "q2 results:\n    ❌ q2.1: negate(True)\n          True\n\n    ❌ q2.2: negate(False)\n          False\n\n    ❌ q2.3: negate(\"\")\n          ''\n\n    ❌ q2.4: negate(1)\n          1",
             },
             {
                 "name": "q3",
@@ -134,7 +134,7 @@ def expected_results():
                 "score": 2.5,
                 "max_score": 5.0,
                 "visibility": "hidden",
-                "output": "q6 results:\n    ❌ q6.2: for _ in range(10):\n    ... \tprint(next(fib))\n    0\n    1\n    1\n    2\n    3\n    5\n    8\n    13\n    21\n    34\n          0\n          1\n          1\n          1\n          2\n          3\n          5\n          8\n          13\n          21",
+                "output": "q6 results:\n    ❌ q6.2: for _ in range(10): print(next(fib))\n          0\n          1\n          1\n          1\n          2\n          3\n          5\n          8\n          13\n          21",
             },
             {
                 "name": "q7",
