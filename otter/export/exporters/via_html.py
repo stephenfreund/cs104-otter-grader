@@ -16,6 +16,10 @@ except ImportError as e:
     _NBCONVERT_ERROR = e
 
 
+class ChromiumNotFoundError(RuntimeError):
+    """Playwright's Chromium, which the PDF via HTML exporter needs, is not installed."""
+
+
 class PDFViaHTMLExporter(BaseExporter):
     """
     An exporter that uses nbconvert's WebPDF exporter to convert notebooks to PDFs via HTML.
@@ -51,11 +55,14 @@ class PDFViaHTMLExporter(BaseExporter):
             # Replace nbconvert's error about installing chromium since their flag can't be passed
             # to Otter.
             if "--allow-chromium-download" in str(e):
-                raise RuntimeError(
+                raise ChromiumNotFoundError(
                     "No suitable version of chromium was found; please install chromium by running "
                     "'playwright install chromium'"
-                )
+                ) from None
             raise e
+        finally:
+            # Restore the template even on failure, so that a later export isn't affected.
+            nbconvert.TemplateExporter.template_name = orig_template_name
 
         pdf_path = os.path.splitext(dest)[0] + ".pdf"
         with open(pdf_path, "wb+") as f:
@@ -63,5 +70,3 @@ class PDFViaHTMLExporter(BaseExporter):
                 f.write(pdf.encode("utf-8"))
             else:
                 f.write(pdf)
-
-        nbconvert.TemplateExporter.template_name = orig_template_name

@@ -76,6 +76,11 @@ Once a year, in early summer:
 - **`release.yml` is removed**, so the fork is never published to PyPI.
 - **CI** (`run-tests.yml`, `check-formatting.yml`) also runs on the `foundation` branch.
 
+- **The solutions PDF falls back to LaTeX** when Playwright's Chromium is not installed
+  (`otter/assign/__init__.py`), as the old fork did when `wkhtmltopdf` was missing. The HTML
+  exporter raises `ChromiumNotFoundError` for this, and restores nbconvert's template even when it
+  fails (`otter/export/exporters/via_html.py`).
+
 ### Wording
 
 - **The banner** printed by `otter --version` and the autograder reads `cs104` before the version

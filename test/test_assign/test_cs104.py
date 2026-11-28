@@ -1,6 +1,7 @@
 """Tests for what the CS104 fork changes in ``otter assign``."""
 
 import nbformat as nbf
+import os
 import pytest
 
 from otter.assign import main as assign
@@ -187,3 +188,38 @@ def test_r_markdown_without_jupytext_says_how_to_get_it(monkeypatch, tmp_path):
     rmd.write_text("---\ntitle: hw\n---\n\n```{r}\nx <- 1\n```\n")
     with pytest.raises(ImportError, match=r"need jupytext.*otter-grader\[r\]"):
         rmarkdown_converter.read_as_notebook(str(rmd))
+
+
+def test_the_solutions_pdf_falls_back_to_latex_without_chromium(tmp_path):
+    """Without Playwright's Chromium, otter assign makes the solutions PDF via LaTeX."""
+    from unittest import mock
+
+    from otter.export.exporters.via_html import ChromiumNotFoundError
+
+    calls = []
+
+    def fake_export(src, dest=None, exporter_type=None, **kwargs):
+        calls.append((os.path.basename(dest), exporter_type))
+        if exporter_type == "html":
+            raise ChromiumNotFoundError("no chromium")
+
+    nb = master_notebook([code_cell("x == 2", "True")], assignment_config={"solutions_pdf": True})
+    with mock.patch("otter.assign.export_notebook", side_effect=fake_export):
+        run_assign(tmp_path, nb)
+    assert calls == [("master-sol.pdf", "html"), ("master-sol.pdf", "latex")]
+
+
+def test_a_failed_html_export_restores_nbconvert_template(tmp_path):
+    import nbconvert
+
+    from unittest import mock
+
+    from otter.export.exporters.via_html import ChromiumNotFoundError, PDFViaHTMLExporter
+
+    nb_path = tmp_path / "nb.ipynb"
+    nbf.write(nbf.v4.new_notebook(), nb_path)
+    before = nbconvert.TemplateExporter.template_name
+    with mock.patch("nbconvert.export", side_effect=RuntimeError("use --allow-chromium-download")):
+        with pytest.raises(ChromiumNotFoundError, match="playwright install chromium"):
+            PDFViaHTMLExporter.convert_notebook(str(nb_path), str(tmp_path / "nb.pdf"))
+    assert nbconvert.TemplateExporter.template_name == before
