@@ -22,4 +22,4 @@ dependencies:
   - r-ottr==1.6.0
   - rpy2
   - pip:
-      - otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.1
+      - otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.2
