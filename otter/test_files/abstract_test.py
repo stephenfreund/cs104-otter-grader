@@ -32,6 +32,9 @@ class TestCase:
     failure_message: Optional[str]
     """a message to show to students if this test cases fails"""
 
+    submit_only: bool = False
+    """whether this test case is left out of students' tests and run only on submission"""
+
 
 @dataclass
 class TestCaseResult:

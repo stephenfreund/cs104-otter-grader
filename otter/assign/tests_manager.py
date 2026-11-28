@@ -139,10 +139,11 @@ class AssignmentTestsManager:
 
         if source[0].lstrip().startswith("#"):
             hidden = bool(re.search(r"\bhidden\b", source[0], flags=re.IGNORECASE))
+            submit_only = bool(re.search(r"\bsubmit_only\b", source[0], flags=re.IGNORECASE))
         else:
-            hidden = False
+            hidden = submit_only = False
 
-        test_start_line = 0 if hidden else -1
+        test_start_line = 0 if hidden or submit_only else -1
 
         output = ""
         for o in cell["outputs"]:
@@ -159,6 +160,7 @@ class AssignmentTestsManager:
         )
 
         hidden = config.get("hidden", hidden)
+        submit_only = config.get("submit_only", submit_only)
         points = config.get("points", None)
         success_message = config.get("success_message", None)
         failure_message = config.get("failure_message", None)
@@ -183,7 +185,7 @@ class AssignmentTestsManager:
         self._add_test_case(
             question,
             # TODO: does the test case need a name?
-            TestCase("", body, hidden, points, success_message, failure_message),
+            TestCase("", body, hidden, points, success_message, failure_message, submit_only),
         )
 
     def has_tests(self, question: QuestionConfig) -> bool:
@@ -357,7 +359,8 @@ class AssignmentTestsManager:
         Args:
             nbmeta_config (``otter.nbmeta_config.NBMetadataConfig``): the notebook metadata config
             test_dir (``pathlib.Path | str``): the tests directory
-            include_hidden (``bool``): whether to include hidden test cases
+            include_hidden (``bool``): whether to include hidden test cases and those run only on
+                submission (``submit_only``)
             force_files (``bool``): whether to force writing to test files (overriding the
                 assignment config)
         """
@@ -375,7 +378,8 @@ class AssignmentTestsManager:
             test_path = os.path.join(test_dir, test_name + test_ext)
 
             if not include_hidden:
-                kept = [not tc.hidden for tc in test_info["test_cases"]]
+                # Students' tests leave out hidden cases and those run only on submission.
+                kept = [not tc.hidden and not tc.submit_only for tc in test_info["test_cases"]]
                 test_info["test_cases"] = [
                     tc for tc, keep in zip(test_info["test_cases"], kept) if keep
                 ]

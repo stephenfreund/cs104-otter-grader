@@ -73,3 +73,36 @@ def test_points_stay_with_their_cases_when_hidden_cases_are_left_out(tmp_path):
     assert read_test_file(output / "autograder" / "tests" / "q1.py")["points"] == [1, 2, 3]
     assert read_test_file(output / "student" / "tests" / "q1.py")["points"] == [1, 3]
     assert [c["code"] for c in cases(output, "student")] == [">>> x == 2\nTrue", ">>> x < 3\nTrue"]
+
+
+def test_submit_only_cases_are_left_out_of_students_tests(tmp_path):
+    """A # SUBMIT_ONLY case runs on submission, and is shown there, but not in the notebook."""
+    nb = master_notebook([
+        code_cell("x == 2", "True"),
+        code_cell("# SUBMIT_ONLY\nx > 1", "True"),
+        code_cell("# HIDDEN\nx < 3", "True"),
+    ])
+    output = run_assign(tmp_path, nb)
+    assert [(c["code"], c["hidden"]) for c in cases(output, "autograder")] == [
+        (">>> x == 2\nTrue", False), (">>> x > 1\nTrue", False), (">>> x < 3\nTrue", True),
+    ]
+    assert [c["code"] for c in cases(output, "student")] == [">>> x == 2\nTrue"]
+
+
+def test_submit_only_in_a_test_config(tmp_path):
+    nb = master_notebook([
+        code_cell("x == 2", "True"),
+        code_cell('""" # BEGIN TEST CONFIG\nsubmit_only: true\n""" # END TEST CONFIG\nx > 1', "True"),
+    ])
+    output = run_assign(tmp_path, nb)
+    assert len(cases(output, "autograder")) == 2
+    assert [c["code"] for c in cases(output, "student")] == [">>> x == 2\nTrue"]
+
+
+def test_submit_only_points_stay_with_their_cases(tmp_path):
+    nb = master_notebook(
+        [code_cell("x == 2", "True"), code_cell("# SUBMIT_ONLY\nx > 1", "True"), code_cell("x < 3", "True")],
+        question_config={"points": [1, 2, 3]},
+    )
+    output = run_assign(tmp_path, nb)
+    assert read_test_file(output / "student" / "tests" / "q1.py")["points"] == [1, 3]
