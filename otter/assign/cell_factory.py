@@ -7,6 +7,7 @@ from .feature_toggle import FeatureToggle
 from .question_config import QuestionConfig
 from .solutions import ANSWER_CELL_TAG
 from .utils import lock
+from ..version import pip_requirement
 
 
 class CellFactory:
@@ -58,7 +59,7 @@ class CellFactory:
 
         extra_cells = []
         if self.assignment.runs_on == "colab":
-            pip_cell = nbformat.v4.new_code_cell("%pip install -q otter-grader")
+            pip_cell = nbformat.v4.new_code_cell(f"%pip install -q '{pip_requirement()}'")
             lock(pip_cell)
             extra_cells.append(pip_cell)
 

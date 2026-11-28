@@ -18,7 +18,7 @@ from .utils import merge_conda_environments, zip_folder
 from ..plugins import PluginCollection
 from ..run import AutograderConfig
 from ..utils import dump_yaml, load_default_file, OTTER_CONFIG_FILENAME
-from ..version import __version__
+from ..version import pip_requirement
 
 DEFAULT_PYTHON_VERSION = "3.13"
 JINJA_ENV = Environment(loader=PackageLoader(__name__), keep_trailing_newline=True)
@@ -77,7 +77,7 @@ class CondaEnvironment:
             self.requirements
             if self.overwrite_requirements
             else [
-                f"otter-grader[grading,plugins]=={__version__}",
+                pip_requirement("grading,plugins"),
                 *self.requirements,
             ]
         )

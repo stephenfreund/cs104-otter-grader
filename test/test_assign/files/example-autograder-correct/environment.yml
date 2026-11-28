@@ -6,4 +6,4 @@ dependencies:
   - pip
   - jupyter_server
   - pip:
-      - otter-grader[grading,plugins]==7.0.0
+      - otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.0

@@ -5,7 +5,19 @@ import sys
 
 from textwrap import dedent, indent
 
-__version__ = "7.0.0"
+__version__ = "1.0.0"
+
+# The CS104 fork is installed from GitHub, not from PyPI, where otter-grader is Berkeley's.
+FORK_URL = "https://github.com/stephenfreund/cs104-otter-grader"
+
+
+def pip_requirement(extras: str = "") -> str:
+    """
+    The pip requirement that installs this version of the fork, with the given extras (such as
+    ``"grading,plugins"``), for the environments Otter builds.
+    """
+    name = f"otter-grader[{extras}]" if extras else "otter-grader"
+    return f"{name} @ git+{FORK_URL}@v{__version__}"
 
 
 LOGO_WITH_VERSION = rf"""
