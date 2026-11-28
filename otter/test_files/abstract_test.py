@@ -1,11 +1,16 @@
 """Abstract test objects for providing a schema to write and parse test cases"""
 
-import random
+import html
 
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, replace
-from textwrap import indent
+from textwrap import dedent, indent
 from typing import Any, Optional, Union
+
+
+def _indent_output(text: str) -> str:
+    """The output of a failed test case, indented below the line naming it."""
+    return indent(dedent(text), "      ")
 
 
 @dataclass
@@ -34,6 +39,10 @@ class TestCase:
 
     submit_only: bool = False
     """whether this test case is left out of students' tests and run only on submission"""
+
+    def default_message(self) -> str:
+        """The statement this test case checks (its last line of code), shown as its message."""
+        return str(self.body).split(">>> ")[-1].strip()
 
 
 @dataclass
@@ -86,30 +95,66 @@ class TestFile(ABC):
     has_hidden: bool
     """whether the question has hidden test cases, which a student's own tests leave out"""
 
-    def _repr_html_(self):
-        if self.passed_all:
-            all_passed_emoji = random.choice(["🍀", "🎉", "🌈", "🙌", "🚀", "🌟", "✨", "💯"])
-            if any(tcr.test_case.success_message is not None for tcr in self.test_case_results):
-                ret = f"<p><strong><pre style='display: inline;'>{self.name}</pre></strong> passed! {all_passed_emoji}</p>"
-                for tcr in self.test_case_results:
-                    if tcr.test_case.success_message is not None:
-                        ret += f"<p><strong><pre style='display: inline;'>{tcr.test_case.name}</pre> message:</strong> {tcr.test_case.success_message}</p>"
-                return ret
-            return f"<p><strong><pre style='display: inline;'>{self.name}</pre></strong> passed! {all_passed_emoji}</p>"
-        else:
-            ret = f"<p><strong style='color: red;'><pre style='display: inline;'>{self.name}</pre> results:</strong></p>"
-            for tcr in self.test_case_results:
-                if tcr.passed and tcr.test_case.success_message is not None:
-                    ret += f"<p><strong><pre style='display: inline;'>{tcr.test_case.name}</pre> message:</strong> {tcr.test_case.success_message}</p>"
-                if not tcr.passed and tcr.test_case.failure_message is not None:
-                    ret += f"<p><strong><pre style='display: inline;'>{tcr.test_case.name}</pre> message:</strong> {tcr.test_case.failure_message}</p>"
-                ret += f"<p><strong><pre style='display: inline;'>{tcr.test_case.name}</pre> result:</strong></p>"
-                ret += f"<pre>{indent(tcr.message or '', '    ')}</pre>"
+    @staticmethod
+    def _failure(tcr: "TestCaseResult") -> tuple[str, Optional[str]]:
+        """
+        What to show for a failed test case: its message, and the output under it (or ``None``
+        when its own failure message says it all).
+        """
+        tc = tcr.test_case
+        if tc.failure_message is not None and tc.failure_message != tc.success_message:
+            return tc.failure_message, None
+        output = tcr.message or ""
+        if "\nGot:\n" in output:
+            output = output[output.index("\nGot:\n") + len("\nGot:\n") :]
+        elif "\nException raised:\n" in output:
+            output = output.strip().split("\n")[-1]
+        return (tc.failure_message if tc.failure_message is not None else tc.default_message()), output
 
-            return ret
+    @staticmethod
+    def _success(tcr: "TestCaseResult") -> str:
+        """What to show for a passed test case: its success message, or the statement it checks."""
+        tc = tcr.test_case
+        return tc.success_message if tc.success_message is not None else tc.default_message()
+
+    def _repr_html_(self):
+        li_style = "padding: 10px 0 0 0;"
+        ret = f"<strong><p><pre style='display: inline;'>{html.escape(self.name)}</pre> results:</p>"
+        ret += '<font color="#a03196"><ul style="list-style: none;">'
+        for tcr in self.test_case_results:
+            name = html.escape(tcr.test_case.name)
+            if tcr.passed:
+                message = html.escape(self._success(tcr))
+                ret += f'<li style="{li_style}">✅ <samp>{name} {message}</samp></li>'
+            else:
+                message, output = self._failure(tcr)
+                message = html.escape(message)
+                if output is None:
+                    ret += f'<li style="{li_style}">❌ <samp>{name} {message}</samp></li>'
+                else:
+                    ret += (
+                        f'<li style="{li_style}">❌ <samp>{name} {message}</samp>'
+                        f'<pre style="color:#a03196;">{html.escape(_indent_output(output))}</pre></li>\n'
+                    )
+        if self.has_hidden:
+            ret += (
+                f'<li style="{li_style}">🙀 <samp>This part has hidden tests -- check you answers '
+                "carefully!</samp></li>"
+            )
+        return ret + "</ul></font></strong>"
 
     def __repr__(self):
-        return self.summary()
+        ret = ""
+        for tcr in self.test_case_results:
+            if tcr.passed:
+                ret += f"✅ {tcr.test_case.name} {self._success(tcr)}\n"
+            else:
+                message, output = self._failure(tcr)
+                if output is None:
+                    ret += f"\n❌ {tcr.test_case.name} {message.strip()}\n"
+                else:
+                    ret += f"\n❌ {tcr.test_case.name} {message}{_indent_output(output.strip())}\n"
+        return ret
 
     def __init__(
         self,
@@ -277,14 +322,7 @@ class TestFile(ABC):
             ``str``: the summary
         """
         if (not public_only and self.passed_all) or (public_only and self.passed_all_public):
-            ret = f"{self.name} results: All test cases passed!"
-            all_tcrs = self.test_case_results
-            if public_only:
-                all_tcrs = [tcr for tcr in self.test_case_results if not tcr.test_case.hidden]
-            for tcr in all_tcrs:
-                if tcr.test_case.success_message is not None:
-                    ret += f"\n{tcr.test_case.name} message: {tcr.test_case.success_message}"
-            return ret
+            return f"{self.name} results:  ✅ All test cases passed!"
 
         tcrs = self.test_case_results
         if public_only:
@@ -292,15 +330,13 @@ class TestFile(ABC):
 
         tcr_summaries = []
         for tcr in tcrs:
-            smry = ""
-            if tcr.passed and tcr.test_case.success_message is not None:
-                smry += f"{tcr.test_case.name} message: {tcr.test_case.success_message}\n\n"
-            if not tcr.passed and tcr.test_case.failure_message is not None:
-                smry += f"{tcr.test_case.name} message: {tcr.test_case.failure_message}\n\n"
-            smry += f"{tcr.test_case.name} result:\n"
-            smry += f"{indent((tcr.message or '').strip(), '    ')}\n\n"
-
-            tcr_summaries.append(smry.strip())
+            if not tcr.passed:
+                message, output = self._failure(tcr)
+                if output is None:
+                    smry = f"❌ {tcr.test_case.name} {message}"
+                else:
+                    smry = f"❌ {tcr.test_case.name} {message}\n{_indent_output(output)}"
+                tcr_summaries.append(smry.strip())
 
         return f"{self.name} results:\n" + indent("\n\n".join(tcr_summaries), "    ")
 

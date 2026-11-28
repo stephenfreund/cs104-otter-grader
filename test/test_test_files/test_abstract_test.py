@@ -57,11 +57,17 @@ def make_test_case(**kwargs):
 
 
 def test_repr():
-    """Tests ``TestFile.__repr__``"""
+    """Tests ``TestFile.__repr__``: a tick or a cross for each test case (CS104)"""
     tf = MockTestFile.from_file("foo")
-    with mock.patch.object(tf, "summary", return_value="foobar") as mocked_summary:
-        repr(tf)
-        mocked_summary.assert_called_once_with()
+    tf.run({"q1": False, "q1H": True, "q2": True, "q2H": False, "q3": False, "q3H": True})
+    assert repr(tf) == (
+        "\n❌ q1 q1 body      :(\n"
+        "✅ q1H q1 body\n"
+        "✅ q2 q2 success\n"
+        "\n❌ q2H q2 body      :(\n"
+        "\n❌ q3 q3 failure\n"
+        "✅ q3H q3 body\n"
+    )
 
 
 @pytest.mark.parametrize(
@@ -80,7 +86,14 @@ def test_repr():
                 "q3": True,
                 "q3H": True,
             },
-            "<p><strong><pre style='display: inline;'>foo</pre></strong> passed! 🎉</p>",
+            (
+                "<strong><p><pre style='display: inline;'>foo</pre> results:</p>"
+                '<font color="#a03196"><ul style="list-style: none;">'
+                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q1 q1 body</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q1H q1 body</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">🙀 <samp>This part has hidden tests -- check you answers carefully!</samp></li>"
+                "</ul></font></strong>"
+            ),
         ),
         (
             None,
@@ -93,9 +106,16 @@ def test_repr():
                 "q3H": True,
             },
             (
-                "<p><strong><pre style='display: inline;'>foo</pre></strong> passed! 🎉</p>"
-                "<p><strong><pre style='display: inline;'>q2</pre> message:</strong> q2 success</p>"
-                "<p><strong><pre style='display: inline;'>q2H</pre> message:</strong> q2H success</p>"
+                "<strong><p><pre style='display: inline;'>foo</pre> results:</p>"
+                '<font color="#a03196"><ul style="list-style: none;">'
+                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q1 q1 body</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q1H q1 body</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q2 q2 success</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q2H q2H success</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q3 q3 body</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q3H q3 body</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">🙀 <samp>This part has hidden tests -- check you answers carefully!</samp></li>"
+                "</ul></font></strong>"
             ),
         ),
         (
@@ -109,22 +129,16 @@ def test_repr():
                 "q3H": False,
             },
             (
-                "<p><strong style='color: red;'><pre style='display: inline;'>foo</pre> results:</strong></p>"
-                "<p><strong><pre style='display: inline;'>q1</pre> result:</strong></p>"
-                "<pre>    :(</pre>"
-                "<p><strong><pre style='display: inline;'>q1H</pre> result:</strong></p>"
-                "<pre></pre>"
-                "<p><strong><pre style='display: inline;'>q2</pre> message:</strong> q2 success</p>"
-                "<p><strong><pre style='display: inline;'>q2</pre> result:</strong></p>"
-                "<pre></pre>"
-                "<p><strong><pre style='display: inline;'>q2H</pre> result:</strong></p>"
-                "<pre>    :(</pre>"
-                "<p><strong><pre style='display: inline;'>q3</pre> message:</strong> q3 failure</p>"
-                "<p><strong><pre style='display: inline;'>q3</pre> result:</strong></p>"
-                "<pre>    :(</pre>"
-                "<p><strong><pre style='display: inline;'>q3H</pre> message:</strong> q3H failure</p>"
-                "<p><strong><pre style='display: inline;'>q3H</pre> result:</strong></p>"
-                "<pre>    :(</pre>"
+                "<strong><p><pre style='display: inline;'>foo</pre> results:</p>"
+                '<font color="#a03196"><ul style="list-style: none;">'
+                "<li style=\"padding: 10px 0 0 0;\">❌ <samp>q1 q1 body</samp><pre style=\"color:#a03196;\">      :(</pre></li>\n"
+                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q1H q1 body</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">✅ <samp>q2 q2 success</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">❌ <samp>q2H q2 body</samp><pre style=\"color:#a03196;\">      :(</pre></li>\n"
+                "<li style=\"padding: 10px 0 0 0;\">❌ <samp>q3 q3 failure</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">❌ <samp>q3H q3H failure</samp></li>"
+                "<li style=\"padding: 10px 0 0 0;\">🙀 <samp>This part has hidden tests -- check you answers carefully!</samp></li>"
+                "</ul></font></strong>"
             ),
         ),
     ],
@@ -582,7 +596,7 @@ def test_to_dict():
                 "q3H": True,
             },
             False,
-            "foo results: All test cases passed!",
+            "foo results:  ✅ All test cases passed!",
         ),
         (
             None,
@@ -595,11 +609,7 @@ def test_to_dict():
                 "q3H": True,
             },
             False,
-            (
-                "foo results: All test cases passed!\n"
-                "q2 message: q2 success\n"
-                "q2H message: q2H success"
-            ),
+            "foo results:  ✅ All test cases passed!",
         ),
         (
             None,
@@ -614,27 +624,15 @@ def test_to_dict():
             False,
             (
                 "foo results:\n"
-                "    q1 result:\n"
-                "        :(\n"
+                "    ❌ q1 q1 body\n"
+                "          :(\n"
                 "\n"
-                "    q1H result:\n"
+                "    ❌ q2H q2 body\n"
+                "          :(\n"
                 "\n"
-                "    q2 message: q2 success\n"
+                "    ❌ q3 q3 failure\n"
                 "\n"
-                "    q2 result:\n"
-                "\n"
-                "    q2H result:\n"
-                "        :(\n"
-                "\n"
-                "    q3 message: q3 failure\n"
-                "\n"
-                "    q3 result:\n"
-                "        :(\n"
-                "\n"
-                "    q3H message: q3H failure\n"
-                "\n"
-                "    q3H result:\n"
-                "        :("
+                "    ❌ q3H q3H failure"
             ),
         ),
         (
@@ -651,7 +649,7 @@ def test_to_dict():
                 "q3H": True,
             },
             True,
-            "foo results: All test cases passed!",
+            "foo results:  ✅ All test cases passed!",
         ),
         (
             None,
@@ -664,7 +662,7 @@ def test_to_dict():
                 "q3H": True,
             },
             True,
-            ("foo results: All test cases passed!\nq2 message: q2 success"),
+            "foo results:  ✅ All test cases passed!",
         ),
         (
             None,
@@ -677,7 +675,7 @@ def test_to_dict():
                 "q3H": True,
             },
             True,
-            ("foo results: All test cases passed!\nq2 message: q2 success"),
+            "foo results:  ✅ All test cases passed!",
         ),
         (
             None,
@@ -692,17 +690,10 @@ def test_to_dict():
             True,
             (
                 "foo results:\n"
-                "    q1 result:\n"
-                "        :(\n"
+                "    ❌ q1 q1 body\n"
+                "          :(\n"
                 "\n"
-                "    q2 message: q2 success\n"
-                "\n"
-                "    q2 result:\n"
-                "\n"
-                "    q3 message: q3 failure\n"
-                "\n"
-                "    q3 result:\n"
-                "        :("
+                "    ❌ q3 q3 failure"
             ),
         ),
     ],
@@ -715,3 +706,59 @@ def test_summary(test_cases_override, test_case_results, public_only, want):
     tf = MockTestFile.from_file("foo")
     tf.run(test_case_results)
     assert tf.summary(public_only=public_only) == want
+
+
+# CS104: the results display
+
+
+DOCTEST_FAILURE = (
+    "Failed example:\n    check(x < 3)\nExpected:\n    True\nGot:\n    False\n"
+)
+EXCEPTION_FAILURE = (
+    "Failed example:\n    check(y == 1)\nException raised:\n    Traceback (most recent call last):\n"
+    "      ...\n    NameError: name 'y' is not defined\n"
+)
+
+
+def results_for(*cases):
+    """A test file whose results are ``cases``: (test case, passed, message) triples."""
+    tf = MockTestFile("q1", "q1", [tc for tc, _, _ in cases])
+    tf.test_case_results = [TestCaseResult(tc, message, passed) for tc, passed, message in cases]
+    return tf
+
+
+def test_the_default_message_is_the_statement_checked():
+    tc = TestCase("q1.1:", ">>> x = 3\n>>> check(x < 3)\nTrue", False, 1, None, None)
+    assert tc.default_message() == "check(x < 3)\nTrue"
+    assert TestCase("q1.1:", ">>> check(x < 3)", False, 1, None, None).default_message() == "check(x < 3)"
+
+
+def test_a_failure_shows_what_the_test_got():
+    tf = results_for((make_test_case(name="q1.1:", body=">>> check(x < 3)"), False, DOCTEST_FAILURE))
+    assert tf.summary() == "q1 results:\n    ❌ q1.1: check(x < 3)\n          False"
+    assert "<pre style=\"color:#a03196;\">      False\n</pre>" in tf._repr_html_()
+
+
+def test_an_exception_shows_its_last_line():
+    tf = results_for((make_test_case(name="q1.1:", body=">>> check(y == 1)"), False, EXCEPTION_FAILURE))
+    assert tf.summary() == "q1 results:\n    ❌ q1.1: check(y == 1)\n          NameError: name 'y' is not defined"
+
+
+def test_a_failure_message_the_same_as_the_success_message_still_shows_the_output():
+    tc = make_test_case(name="q1.1:", body=">>> check(x < 3)", success_message="x", failure_message="x")
+    tf = results_for((tc, False, DOCTEST_FAILURE))
+    assert tf.summary() == "q1 results:\n    ❌ q1.1: x\n          False"
+
+
+def test_html_is_escaped():
+    tf = results_for((make_test_case(name="q1.1:", body=">>> check(x < 3 and y > 1)"), True, None))
+    html = tf._repr_html_()
+    assert "check(x &lt; 3 and y &gt; 1)" in html
+    assert "<samp>q1.1: check(x &lt; 3 and y &gt; 1)</samp>" in html
+
+
+def test_no_hidden_line_without_hidden_cases():
+    tf = results_for((make_test_case(name="q1.1:"), True, None))
+    assert "hidden tests" not in tf._repr_html_()
+    tf.has_hidden = True
+    assert "🙀 <samp>This part has hidden tests -- check you answers carefully!</samp>" in tf._repr_html_()

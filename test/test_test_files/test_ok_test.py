@@ -59,7 +59,7 @@ def ok_test_spec_with_messages():
 def expected_test_cases():
     return [
         TestCase(
-            name="q1 - 1",
+            name="q1.1:",
             body=">>> assert x % 2 == 0",
             hidden=False,
             points=1,
@@ -67,7 +67,7 @@ def expected_test_cases():
             failure_message=None,
         ),
         TestCase(
-            name="q1 - 2",
+            name="q1.2:",
             body=">>> assert x == 4",
             hidden=True,
             points=2,
@@ -81,7 +81,7 @@ def expected_test_cases():
 def expected_test_cases_with_messages():
     return [
         TestCase(
-            name="q1 - 1",
+            name="q1.1:",
             body=">>> assert x % 2 == 0",
             hidden=False,
             points=1,
@@ -89,7 +89,7 @@ def expected_test_cases_with_messages():
             failure_message=None,
         ),
         TestCase(
-            name="q1 - 2",
+            name="q1.2:",
             body=">>> assert x == 4",
             hidden=True,
             points=2,

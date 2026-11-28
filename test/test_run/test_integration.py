@@ -92,12 +92,13 @@ def correct_cwd_on_exit():
 
 @pytest.fixture
 def expected_results():
+    # CS104: a tick or a cross for each test case, with the statement it checks
     return {
         "tests": [
             {
                 "name": "Public Tests",
                 "visibility": "visible",
-                "output": "q1 results: All test cases passed!\n\nq2 results:\n    q2 - 1 result:\n        ❌ Test case failed\n        Trying:\n            negate(True)\n        Expecting:\n            False\n        **********************************************************************\n        Line 2, in q2 0\n        Failed example:\n            negate(True)\n        Expected:\n            False\n        Got:\n            True\n\n    q2 - 2 result:\n        ❌ Test case failed\n        Trying:\n            negate(False)\n        Expecting:\n            True\n        **********************************************************************\n        Line 2, in q2 1\n        Failed example:\n            negate(False)\n        Expected:\n            True\n        Got:\n            False\n\nq3 results: All test cases passed!\n\nq4 results: All test cases passed!\n\nq6 results: All test cases passed!\n\nq7 results: All test cases passed!",
+                "output": "q1 results:  ✅ All test cases passed!\n\nq2 results:\n    ❌ q2.1: negate(True)\n    False\n          True\n\n    ❌ q2.2: negate(False)\n    True\n          False\n\nq3 results:  ✅ All test cases passed!\n\nq4 results:  ✅ All test cases passed!\n\nq6 results:  ✅ All test cases passed!\n\nq7 results:  ✅ All test cases passed!\n",
                 "status": "failed",
             },
             {
@@ -105,42 +106,42 @@ def expected_results():
                 "score": 0.0,
                 "max_score": 0.0,
                 "visibility": "hidden",
-                "output": "q1 results: All test cases passed!",
+                "output": "q1 results:  ✅ All test cases passed!",
             },
             {
                 "name": "q2",
                 "score": 0,
                 "max_score": 2.0,
                 "visibility": "hidden",
-                "output": 'q2 results:\n    q2 - 1 result:\n        ❌ Test case failed\n        Trying:\n            negate(True)\n        Expecting:\n            False\n        **********************************************************************\n        Line 2, in q2 0\n        Failed example:\n            negate(True)\n        Expected:\n            False\n        Got:\n            True\n\n    q2 - 2 result:\n        ❌ Test case failed\n        Trying:\n            negate(False)\n        Expecting:\n            True\n        **********************************************************************\n        Line 2, in q2 1\n        Failed example:\n            negate(False)\n        Expected:\n            True\n        Got:\n            False\n\n    q2 - 3 result:\n        ❌ Test case failed\n        Trying:\n            negate("")\n        Expecting:\n            True\n        **********************************************************************\n        Line 2, in q2 2\n        Failed example:\n            negate("")\n        Expected:\n            True\n        Got:\n            \'\'\n\n    q2 - 4 result:\n        ❌ Test case failed\n        Trying:\n            negate(1)\n        Expecting:\n            False\n        **********************************************************************\n        Line 2, in q2 3\n        Failed example:\n            negate(1)\n        Expected:\n            False\n        Got:\n            1',
+                "output": "q2 results:\n    ❌ q2.1: negate(True)\n    False\n          True\n\n    ❌ q2.2: negate(False)\n    True\n          False\n\n    ❌ q2.3: negate(\"\")\n    True\n          ''\n\n    ❌ q2.4: negate(1)\n    False\n          1",
             },
             {
                 "name": "q3",
                 "score": 2.0,
                 "max_score": 2.0,
                 "visibility": "hidden",
-                "output": "q3 results: All test cases passed!",
+                "output": "q3 results:  ✅ All test cases passed!",
             },
             {
                 "name": "q4",
                 "score": 1.0,
                 "max_score": 1.0,
                 "visibility": "hidden",
-                "output": "q4 results: All test cases passed!",
+                "output": "q4 results:  ✅ All test cases passed!",
             },
             {
                 "name": "q6",
                 "score": 2.5,
                 "max_score": 5.0,
                 "visibility": "hidden",
-                "output": "q6 results:\n    q6 - 1 result:\n        ✅ Test case passed\n\n    q6 - 2 result:\n        ❌ Test case failed\n        Trying:\n            fib = fiberator()\n        Expecting nothing\n        ok\n        Trying:\n            for _ in range(10):\n                print(next(fib))\n        Expecting:\n            0\n            1\n            1\n            2\n            3\n            5\n            8\n            13\n            21\n            34\n        **********************************************************************\n        Line 3, in q6 1\n        Failed example:\n            for _ in range(10):\n                print(next(fib))\n        Expected:\n            0\n            1\n            1\n            2\n            3\n            5\n            8\n            13\n            21\n            34\n        Got:\n            0\n            1\n            1\n            1\n            2\n            3\n            5\n            8\n            13\n            21",
+                "output": "q6 results:\n    ❌ q6.2: for _ in range(10):\n    ... \tprint(next(fib))\n    0\n    1\n    1\n    2\n    3\n    5\n    8\n    13\n    21\n    34\n          0\n          1\n          1\n          1\n          2\n          3\n          5\n          8\n          13\n          21",
             },
             {
                 "name": "q7",
                 "score": 1.0,
                 "max_score": 1.0,
                 "visibility": "hidden",
-                "output": "q7 results: All test cases passed!",
+                "output": "q7 results:  ✅ All test cases passed!",
             },
         ],
         "output": "Students are allowed 1 submissions every 1 days. You have 0 submissions in that period.",
@@ -149,18 +150,19 @@ def expected_results():
 
 @pytest.fixture(scope="module")
 def expected_rmd_results():
+    # CS104: success messages are not repeated when every case passes. Not run without R.
     return {
         "tests": [
             {
                 "name": "Public Tests",
-                "output": "q1 results: All test cases passed!",
+                "output": "q1 results:  ✅ All test cases passed!\n",
                 "visibility": "visible",
                 "status": "passed",
             },
             {
                 "max_score": 5,
                 "name": "q1",
-                "output": "q1 results: All test cases passed!\nq1d message: congrats",
+                "output": "q1 results:  ✅ All test cases passed!",
                 "score": 5,
                 "visibility": "hidden",
             },
@@ -170,18 +172,19 @@ def expected_rmd_results():
 
 @pytest.fixture(scope="module")
 def expected_qmd_results():
+    # CS104: success messages are not repeated when every case passes. Not run without R.
     return {
         "tests": [
             {
                 "name": "Public Tests",
-                "output": "q1 results: All test cases passed!",
+                "output": "q1 results:  ✅ All test cases passed!\n",
                 "visibility": "visible",
                 "status": "passed",
             },
             {
                 "max_score": 5,
                 "name": "q1",
-                "output": "q1 results: All test cases passed!\nq1d message: congrats",
+                "output": "q1 results:  ✅ All test cases passed!",
                 "score": 5,
                 "visibility": "hidden",
             },
@@ -732,7 +735,7 @@ def test_token_sanitization(mocked_upload, get_config_path, load_config, expecte
             {
                 "name": "Public Tests",
                 "visibility": "visible",
-                "output": "q1 results: All test cases passed!",
+                "output": "q1 results:  ✅ All test cases passed!\n",
                 "status": "passed",
             },
             {
@@ -740,7 +743,7 @@ def test_token_sanitization(mocked_upload, get_config_path, load_config, expecte
                 "score": 1.0,
                 "max_score": 1.0,
                 "visibility": "hidden",
-                "output": "q1 results: All test cases passed!",
+                "output": "q1 results:  ✅ All test cases passed!",
             },
         ],
     }

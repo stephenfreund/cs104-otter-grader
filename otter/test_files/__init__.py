@@ -409,7 +409,7 @@ class GradingResults:
         """
         if self._catastrophic_error:
             return str(self._catastrophic_error)
-        return "\n\n".join(tf.summary(public_only=public_only) for _, tf in self.results.items())
+        return "\n\n".join(tf.summary(public_only=public_only) for _, tf in self.results.items()) + "\n"
 
     def has_catastrophic_failure(self) -> bool:
         """

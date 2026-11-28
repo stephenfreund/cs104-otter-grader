@@ -124,31 +124,13 @@ def test_check():
         "negate": negate,
     }
 
+    # CS104: a tick or a cross for each test case, with the statement it checks
     expected_reprs = {
-        "q1": "q1 results: All test cases passed!",
-        "q2": dedent("""\
-            q2 results:
-                q2 - 1 result:
-                    ❌ Test case failed
-                    Trying:
-                        1 == 1
-                    Expecting:
-                        False
-                    **********************************************************************
-                    Line 2, in q2 0
-                    Failed example:
-                        1 == 1
-                    Expected:
-                        False
-                    Got:
-                        True
-
-                q2 - 2 result:
-                    ✅ Test case passed
-        """).strip(),
-        "q3": "q3 results: All test cases passed!",
-        "q4": "q4 results: All test cases passed!",
-        "q5": "q5 results: All test cases passed!",
+        "q1": "✅ q1.1: 1 == 1\nTrue\n✅ q1.2: 1 == 2\nFalse\n",
+        "q2": "\n❌ q2.1: 1 == 1\nFalse      True\n✅ q2.2: print(tqdm.__name__)\ntqdm\n",
+        "q3": "✅ q3.1: 1 == 1\nTrue\n✅ q3.2: 1 == 1\nTrue\n",
+        "q4": "✅ q4.1: square(2.5)\n6.25\n",
+        "q5": "✅ q5.1: negate(True ^ True)\nTrue\n",
     }
 
     for q_path in TESTS_GLOB:

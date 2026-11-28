@@ -51,29 +51,29 @@ def test_otter_check_script():
             tests_path=os.path.split(file)[0],
         )
 
+    # CS104: a tick or a cross for each test case, with the statement it checks
     assert output.getvalue().strip() == dedent("""\
-            q1 results: All test cases passed!
-            q2 results:
-                q2 - 1 result:
-                    ❌ Test case failed
-                    Trying:
-                        1 == 1
-                    Expecting:
-                        False
-                    **********************************************************************
-                    Line 2, in q2 0
-                    Failed example:
-                        1 == 1
-                    Expected:
-                        False
-                    Got:
-                        True
+            ✅ q1.1: 1 == 1
+            True
+            ✅ q1.2: 1 == 2
+            False
 
-                q2 - 2 result:
-                    ✅ Test case passed
-            q3 results: All test cases passed!
-            q4 results: All test cases passed!
-            q5 results: All test cases passed!"""), "Did not pass correct tests"
+
+            ❌ q2.1: 1 == 1
+            False      True
+            ✅ q2.2: print(tqdm.__name__)
+            tqdm
+
+            ✅ q3.1: 1 == 1
+            True
+            ✅ q3.2: 1 == 1
+            True
+
+            ✅ q4.1: square(2.5)
+            6.25
+
+            ✅ q5.1: negate(True ^ True)
+            True"""), "Did not pass correct tests"
 
 
 def test_otter_check_notebook():
@@ -104,26 +104,26 @@ def test_otter_check_notebook():
             tests_path=os.path.split(file)[0],
         )
 
+    # CS104: a tick or a cross for each test case, with the statement it checks
     assert output.getvalue().strip() == dedent("""\
-            q1 results: All test cases passed!
-            q2 results:
-                q2 - 1 result:
-                    ❌ Test case failed
-                    Trying:
-                        1 == 1
-                    Expecting:
-                        False
-                    **********************************************************************
-                    Line 2, in q2 0
-                    Failed example:
-                        1 == 1
-                    Expected:
-                        False
-                    Got:
-                        True
+            ✅ q1.1: 1 == 1
+            True
+            ✅ q1.2: 1 == 2
+            False
 
-                q2 - 2 result:
-                    ✅ Test case passed
-            q3 results: All test cases passed!
-            q4 results: All test cases passed!
-            q5 results: All test cases passed!"""), "Did not pass correct tests"
+
+            ❌ q2.1: 1 == 1
+            False      True
+            ✅ q2.2: print(tqdm.__name__)
+            tqdm
+
+            ✅ q3.1: 1 == 1
+            True
+            ✅ q3.2: 1 == 1
+            True
+
+            ✅ q4.1: square(2.5)
+            6.25
+
+            ✅ q5.1: negate(True ^ True)
+            True"""), "Did not pass correct tests"
