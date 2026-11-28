@@ -41,7 +41,7 @@ ipython = "*"
 ipywidgets = "^8.1.5"
 jinja2 = "^3.1"
 jupyter_client = { version = "*", optional = true}
-jupytext = "^1.19.3"
+jupytext = { version = "^1.19.3", optional = true }
 nbconvert = { version = ">=6.0.0", extras = ["webpdf"], markers = "sys_platform != 'emscripten' and sys_platform != 'wasi'" }
 nbformat = ">=5.0.0"
 pandas = ">=2.0.0"
@@ -58,7 +58,7 @@ grading = ["ipykernel", "jupyter_client", "pypdf"]
 plugins = ["google-api-python-client", "google-auth-oauthlib", "gspread", "six"]
 # IMPORTANT: The r extra is not used to construct the grading environment, so any new dependencies
 # for R grading  also need to be added to the generated R environment.yml file in otter generate.
-r = ["rpy2"]
+r = ["jupytext", "rpy2"]
 
 [tool.poetry.group.dev]
 optional = true

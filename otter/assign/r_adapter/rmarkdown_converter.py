@@ -1,7 +1,6 @@
 """Functions for converting Assign-formatted RMarkdown and Quarto files to and from notebook objects"""
 
 import frontmatter
-import jupytext
 import nbformat as nbf
 import os
 import re
@@ -17,6 +16,21 @@ EXTRACT_COMMENT_REGEX = re.compile(rf"{HTML_COMMENT_START}\s*(#\s*[\w ]+)\s*{HTM
 CONFIG_START_REGEX = re.compile(r"#\s+(ASSIGNMENT\s+CONFIG|(BEGIN|END)\s+\w+)", re.IGNORECASE)
 YAML_COMMENT_CHAR = "#"
 
+
+
+def _jupytext():
+    """
+    jupytext, which only R Markdown and Quarto assignments need. It is an optional dependency, so
+    that installing Otter for Python assignments doesn't bring in its version of markdown-it-py.
+    """
+    try:
+        import jupytext
+    except ImportError:
+        raise ImportError(
+            "R Markdown and Quarto assignments need jupytext. Install it with "
+            "pip install 'otter-grader[r]' or pip install jupytext."
+        ) from None
+    return jupytext
 
 def read_as_notebook(rmd_path: str) -> nbf.NotebookNode:
     """
@@ -93,7 +107,7 @@ def read_as_notebook(rmd_path: str) -> nbf.NotebookNode:
     if in_comment:
         raise ValueError("R Markdown file ends with an unclosed HTML comment")
 
-    nb = jupytext.reads("\n".join(new_lines), fmt="Rmd", as_version=NBFORMAT_VERSION)
+    nb = _jupytext().reads("\n".join(new_lines), fmt="Rmd", as_version=NBFORMAT_VERSION)
     nb["metadata"]["kernelspec"] = {"language": "r"}
 
     return nb
@@ -103,7 +117,7 @@ def _read_qmd(lines):
     # Update frontmatter so Quarto knows to create an R notebook.
     post = frontmatter.loads("\n".join(lines))
     post["jupyter"] = "ir"
-    return jupytext.reads(
+    return _jupytext().reads(
         frontmatter.dumps(post, sort_keys=False), "quarto", as_version=NBFORMAT_VERSION
     )
 
@@ -154,11 +168,11 @@ def write_as_rmd(nb: nbf.NotebookNode, rmd_path: str, has_solutions: bool):
         config_cell["source"] = "\n".join(source)
 
     if os.path.splitext(rmd_path)[1] == ".Rmd":
-        jupytext.write(nb, rmd_path)
+        _jupytext().write(nb, rmd_path)
         return
 
     # Remove jupyter metadata from frontmatter for qmd files
-    out = jupytext.writes(nb, "qmd").split("\n")
+    out = _jupytext().writes(nb, "qmd").split("\n")
     start, end = None, None
     for i, l in enumerate(out):
         if l.strip() == "jupyter:":

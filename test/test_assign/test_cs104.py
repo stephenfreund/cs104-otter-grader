@@ -131,3 +131,32 @@ def test_an_exception_based_test_file_says_so_too(tmp_path):
     env = {}
     exec((output / "student" / "tests" / "q1.py").read_text(), env)
     assert env["has_hidden"] is True
+
+
+def test_jupytext_is_not_needed_for_python_assignments():
+    """jupytext is optional, so importing otter (for a Python assignment) must not import it."""
+    import subprocess
+    import sys
+
+    code = "import sys, otter.assign, otter.check, otter.grade, otter.run; print('jupytext' in sys.modules)"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "False"
+
+
+def test_r_markdown_without_jupytext_says_how_to_get_it(monkeypatch, tmp_path):
+    import builtins
+
+    from otter.assign.r_adapter import rmarkdown_converter
+
+    real_import = builtins.__import__
+
+    def no_jupytext(name, *args, **kwargs):
+        if name == "jupytext":
+            raise ImportError("No module named 'jupytext'")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", no_jupytext)
+    rmd = tmp_path / "hw.Rmd"
+    rmd.write_text("---\ntitle: hw\n---\n\n```{r}\nx <- 1\n```\n")
+    with pytest.raises(ImportError, match=r"need jupytext.*otter-grader\[r\]"):
+        rmarkdown_converter.read_as_notebook(str(rmd))
