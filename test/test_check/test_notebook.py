@@ -442,3 +442,20 @@ def test_tests_dir_preferred_in_grading_mode(metadata_tests_nb):
     grader = Notebook(nb_path)
     result = grader.check("q1", global_env={"x": 2})
     assert result.grade == 0
+
+
+@mock.patch.object(Notebook, "_grading_mode", False)
+@mock.patch("otter.check.notebook.grade_zip_file")
+@mock.patch("otter.check.notebook.zipfile.ZipFile")
+@mock.patch("otter.check.notebook.export_notebook")
+def test_export_runs_the_public_test_cases(mocked_export, mocked_zf, mocked_grade, write_notebook, capsys):
+    """CS104: students' own tests are the public ones; the rest run on submission."""
+    write_notebook(nbf.v4.new_notebook())
+    mocked_grade.return_value.summary.return_value = "q1 results:  ✅ All test cases passed!\n"
+    grader = Notebook(tests_dir=TESTS_DIR)
+    with mock.patch.object(grader, "_resolve_nb_path") as mocked_resolve:
+        mocked_resolve.return_value = NB_PATH
+        grader.export(run_tests=True)
+    out = capsys.readouterr().out
+    assert "Running your submission against public test cases...\n" in out
+    assert "q1 results:  ✅ All test cases passed!" in out
