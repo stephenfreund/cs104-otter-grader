@@ -7,5 +7,5 @@ dependencies:
   - jupyter_server
   - git
   - pip:
-      - otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.0
+      - otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.1
       - tqdm

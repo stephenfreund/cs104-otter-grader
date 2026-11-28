@@ -11,12 +11,12 @@ def test_otter_installs_the_fork_not_berkeleys():
     """The autograder and Colab install this fork from its tag, not otter-grader from PyPI."""
     from otter.version import FORK_URL, pip_requirement
 
-    assert __version__ == "1.0.0"
+    assert __version__ == "1.0.1"
     assert FORK_URL == "https://github.com/stephenfreund/cs104-otter-grader"
     assert pip_requirement("grading,plugins") == (
-        "otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.0"
+        "otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.1"
     )
     assert (
         pip_requirement()
-        == "otter-grader @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.0"
+        == "otter-grader @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.1"
     )

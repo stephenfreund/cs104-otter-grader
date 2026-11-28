@@ -12,7 +12,7 @@ knows what to keep. The plan behind the fork is `docs/foundation-plan.md` in
 | --- | --- |
 | Upstream base | `master` at `6fdd986` (14 November 2026), 20 commits past the `v7.0.0` tag |
 | Old CS104 fork | `cs104williams/cs104-otter-grader`, not merged: its features were re-applied by hand |
-| Fork version | 1.0.0, the fork's own numbering (`otter/version.py`, `pyproject.toml`) |
+| Fork version | 1.0.1, the fork's own numbering (`otter/version.py`, `pyproject.toml`) |
 | Python | 3.12 and 3.13 |
 
 ## How to sync

@@ -11,7 +11,7 @@ CSCI 104 (Data Science and Computing for All) at Williams College. It keeps the 
 Install it from GitHub; `pip install otter-grader` installs Berkeley's instead.
 
 ```
-pip install "otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.0"
+pip install "otter-grader[grading,plugins] @ git+https://github.com/stephenfreund/cs104-otter-grader@v1.0.1"
 ```
 
 It needs Python 3.12 or later. Autograders made with `otter generate` (or `otter assign`), and

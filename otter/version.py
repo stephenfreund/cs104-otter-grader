@@ -5,7 +5,7 @@ import sys
 
 from textwrap import dedent, indent
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 # The CS104 fork is installed from GitHub, not from PyPI, where otter-grader is Berkeley's.
 FORK_URL = "https://github.com/stephenfreund/cs104-otter-grader"
